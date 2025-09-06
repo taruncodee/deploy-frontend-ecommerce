@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Favorite, ModeComment } from '@mui/icons-material';
-import { Button } from '@mui/material';
-import { teal, red } from '@mui/material/colors';
-import './ProductCard.css';
-import axios from 'axios';
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Favorite, ModeComment } from "@mui/icons-material";
+import { Button } from "@mui/material";
+import { teal, red } from "@mui/material/colors";
+import "./ProductCard.css";
+import axios from "axios";
 
 const ProductCard = ({ product }) => {
   const navigate = useNavigate();
@@ -16,10 +16,10 @@ const ProductCard = ({ product }) => {
 
   // Fetch wishlist on component mount
   useEffect(() => {
-    const token = localStorage.getItem('userToken');
+    const token = localStorage.getItem("userToken");
     if (token) {
       axios
-        .get('http://localhost:8080/api/wishlist', {
+        .get(`${process.env.REACT_APP_BACKEND_URL}` + "/api/wishlist", {
           headers: { Authorization: `Bearer ${token}` },
         })
         .then((response) => {
@@ -30,7 +30,7 @@ const ProductCard = ({ product }) => {
           setIsFavorited(isProductInWishlist); // Set favorite state
         })
         .catch((error) => {
-          console.error('Error fetching wishlist:', error);
+          console.error("Error fetching wishlist:", error);
         });
     }
   }, [product.id]);
@@ -49,21 +49,23 @@ const ProductCard = ({ product }) => {
   }, [isHovered, images.length]);
 
   const handleClick = () => {
-    navigate(`/product-details/${product.category.categoryId}/${product.title}/${product.id}`);
+    navigate(
+      `/product-details/${product.category.categoryId}/${product.title}/${product.id}`
+    );
   };
 
   // Handle adding/removing product from wishlist
   const handleFavoriteClick = async (e) => {
     e.stopPropagation(); // Prevent triggering card click
-    const token = localStorage.getItem('userToken');
+    const token = localStorage.getItem("userToken");
     if (!token) {
-      alert('Please log in to add to wishlist');
+      alert("Please log in to add to wishlist");
       return;
     }
 
     try {
       const response = await axios.post(
-        `http://localhost:8080/api/wishlist/add-product/${product.id}`,
+        `${process.env.REACT_APP_BACKEND_URL}/api/wishlist/add-product/${product.id}`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -71,7 +73,7 @@ const ProductCard = ({ product }) => {
       // Toggle favorite state
       setIsFavorited(!isFavorited);
     } catch (error) {
-      console.error('Error updating wishlist:', error);
+      console.error("Error updating wishlist:", error);
     }
   };
 
@@ -89,7 +91,9 @@ const ProductCard = ({ product }) => {
             className="card-media object-top"
             src={item}
             alt=""
-            style={{ transform: `translateX(${(index - currentImage) * 100}%)` }}
+            style={{
+              transform: `translateX(${(index - currentImage) * 100}%)`,
+            }}
           />
         ))}
         {isHovered && (
@@ -104,7 +108,9 @@ const ProductCard = ({ product }) => {
       </div>
       <div className="details pt-3 space-y-1 group-hover-effect rounded-md">
         <div className="name">
-          <h2 className="text-lg font-semibold text-gray-800">{product.title}</h2>
+          <h2 className="text-lg font-semibold text-gray-800">
+            {product.title}
+          </h2>
           <p className="text-sm text-gray-600">{product.color}</p>
         </div>
         <div className="price flex items-center gap-3">

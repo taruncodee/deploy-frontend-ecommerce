@@ -62,7 +62,9 @@ const Coupon = () => {
   // Fetch coupons
   const fetchCoupon = async () => {
     try {
-      const response = await axios.get("http://localhost:8080/api/coupons/admin/all");
+      const response = await axios.get(
+        `${process.env.REACT_APP_BACKEND_URL}` + "/api/coupons/admin/all"
+      );
       setCoupons(response.data);
     } catch (err) {
       console.error("Error fetching coupons:", err);
@@ -101,11 +103,13 @@ const Coupon = () => {
 
     try {
       await axios.get(
-        `http://localhost:8080/api/coupons/update/${selectedCoupon.id}/${status}`
+        `${process.env.REACT_APP_BACKEND_URL}/api/coupons/update/${selectedCoupon.id}/${status}`
       );
       setCoupons((prevCoupons) =>
         prevCoupons.map((coupon) =>
-          coupon.id === selectedCoupon.id ? { ...coupon, active: !coupon.active } : coupon
+          coupon.id === selectedCoupon.id
+            ? { ...coupon, active: !coupon.active }
+            : coupon
         )
       );
       closeDialog();
@@ -120,8 +124,16 @@ const Coupon = () => {
   }, []);
 
   return (
-    <Box sx={{ backgroundColor: "#f4f6f8", minHeight: "100vh", padding: "20px" }}>
-      <Paper sx={{ backgroundColor: "#ffffff", padding: "20px", borderRadius: "10px" }}>
+    <Box
+      sx={{ backgroundColor: "#f4f6f8", minHeight: "100vh", padding: "20px" }}
+    >
+      <Paper
+        sx={{
+          backgroundColor: "#ffffff",
+          padding: "20px",
+          borderRadius: "10px",
+        }}
+      >
         <Typography
           variant="h5"
           gutterBottom
@@ -146,7 +158,9 @@ const Coupon = () => {
               <TableRow>
                 <StyledTableCell>Coupon Code</StyledTableCell>
                 <StyledTableCell align="right">Discount %</StyledTableCell>
-                <StyledTableCell align="right">Minimum Order Value</StyledTableCell>
+                <StyledTableCell align="right">
+                  Minimum Order Value
+                </StyledTableCell>
                 <StyledTableCell>Start Date</StyledTableCell>
                 <StyledTableCell>End Date</StyledTableCell>
                 <StyledTableCell align="right">Active Status</StyledTableCell>
@@ -154,32 +168,42 @@ const Coupon = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {coupons.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((row) => (
-                <StyledTableRow key={row.id}>
-                  <StyledTableCell align="right">{row.code}</StyledTableCell>
-                  <StyledTableCell align="right">{row.discountPercentage}</StyledTableCell>
-                  <StyledTableCell align="right">{row.minimumOrderValue}</StyledTableCell>
-                  <StyledTableCell>{formatDate(row.validityStartDate)}</StyledTableCell>
-                  <StyledTableCell>{formatDate(row.validityEndDate)}</StyledTableCell>
-                  <StyledTableCell align="right">
-                    {row.active ? "Active" : "Not Active"}
-                  </StyledTableCell>
-                  <StyledTableCell align="right">
-                    {row.active ? (
-                      <Button
-                        variant="contained"
-                        color="secondary"
-                        onClick={() => openStatusChangeDialog(row)}
-                        sx={{ textTransform: "none" }}
-                      >
-                        Deactivate
-                      </Button>
-                    ) : (
-                      "N/A"
-                    )}
-                  </StyledTableCell>
-                </StyledTableRow>
-              ))}
+              {coupons
+                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                .map((row) => (
+                  <StyledTableRow key={row.id}>
+                    <StyledTableCell align="right">{row.code}</StyledTableCell>
+                    <StyledTableCell align="right">
+                      {row.discountPercentage}
+                    </StyledTableCell>
+                    <StyledTableCell align="right">
+                      {row.minimumOrderValue}
+                    </StyledTableCell>
+                    <StyledTableCell>
+                      {formatDate(row.validityStartDate)}
+                    </StyledTableCell>
+                    <StyledTableCell>
+                      {formatDate(row.validityEndDate)}
+                    </StyledTableCell>
+                    <StyledTableCell align="right">
+                      {row.active ? "Active" : "Not Active"}
+                    </StyledTableCell>
+                    <StyledTableCell align="right">
+                      {row.active ? (
+                        <Button
+                          variant="contained"
+                          color="secondary"
+                          onClick={() => openStatusChangeDialog(row)}
+                          sx={{ textTransform: "none" }}
+                        >
+                          Deactivate
+                        </Button>
+                      ) : (
+                        "N/A"
+                      )}
+                    </StyledTableCell>
+                  </StyledTableRow>
+                ))}
             </TableBody>
           </Table>
         </TableContainer>
@@ -208,12 +232,18 @@ const Coupon = () => {
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeDialog} color="primary" sx={{ textTransform: "none" }}>
+          <Button
+            onClick={closeDialog}
+            color="primary"
+            sx={{ textTransform: "none" }}
+          >
             Cancel
           </Button>
           <Button
             onClick={() =>
-              updateStatus(selectedCoupon && selectedCoupon.active ? "false" : "true")
+              updateStatus(
+                selectedCoupon && selectedCoupon.active ? "false" : "true"
+              )
             }
             color="secondary"
             sx={{ textTransform: "none" }}

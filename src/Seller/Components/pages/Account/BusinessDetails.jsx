@@ -23,17 +23,24 @@ const BusinessDetails = () => {
       }
 
       try {
-        const response = await fetch("http://localhost:8080/seller/profile", {
-          method: "GET",
-          headers: {
-            "Authorization": `Bearer ${sellerToken}`,
-            "Content-Type": "application/json",
-          },
-        });
+        const response = await fetch(
+          `${process.env.REACT_APP_BACKEND_URL}` + "/seller/profile",
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${sellerToken}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
 
         if (!response.ok) {
           const errorData = await response.json();
-          throw new Error(`Failed to fetch business details: ${errorData.message || response.statusText}`);
+          throw new Error(
+            `Failed to fetch business details: ${
+              errorData.message || response.statusText
+            }`
+          );
         }
 
         const data = await response.json();
@@ -83,18 +90,25 @@ const BusinessDetails = () => {
           businessMobile: values.businessMobile,
         };
 
-        const response = await fetch("http://localhost:8080/seller", {
-          method: "PATCH",
-          headers: {
-            "Authorization": `Bearer ${sellerToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(updatedBusinessDetails),
-        });
+        const response = await fetch(
+          `${process.env.REACT_APP_BACKEND_URL}` + "/seller",
+          {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${sellerToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(updatedBusinessDetails),
+          }
+        );
 
         if (!response.ok) {
           const errorData = await response.json();
-          throw new Error(`Failed to update business details: ${errorData.message || response.statusText}`);
+          throw new Error(
+            `Failed to update business details: ${
+              errorData.message || response.statusText
+            }`
+          );
         }
 
         setError("");
@@ -122,7 +136,9 @@ const BusinessDetails = () => {
         value={formik.values.businessName}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
-        error={formik.touched.businessName && Boolean(formik.errors.businessName)}
+        error={
+          formik.touched.businessName && Boolean(formik.errors.businessName)
+        }
         helperText={formik.touched.businessName && formik.errors.businessName}
       />
 
@@ -134,7 +150,9 @@ const BusinessDetails = () => {
         value={formik.values.businessEmail}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
-        error={formik.touched.businessEmail && Boolean(formik.errors.businessEmail)}
+        error={
+          formik.touched.businessEmail && Boolean(formik.errors.businessEmail)
+        }
         helperText={formik.touched.businessEmail && formik.errors.businessEmail}
       />
 
@@ -146,8 +164,12 @@ const BusinessDetails = () => {
         value={formik.values.businessMobile}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
-        error={formik.touched.businessMobile && Boolean(formik.errors.businessMobile)}
-        helperText={formik.touched.businessMobile && formik.errors.businessMobile}
+        error={
+          formik.touched.businessMobile && Boolean(formik.errors.businessMobile)
+        }
+        helperText={
+          formik.touched.businessMobile && formik.errors.businessMobile
+        }
       />
 
       <TextField
@@ -158,25 +180,30 @@ const BusinessDetails = () => {
         disabled
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
-        error={formik.touched.businessAddress && Boolean(formik.errors.businessAddress)}
-        helperText={formik.touched.businessAddress && formik.errors.businessAddress}
+        error={
+          formik.touched.businessAddress &&
+          Boolean(formik.errors.businessAddress)
+        }
+        helperText={
+          formik.touched.businessAddress && formik.errors.businessAddress
+        }
       />
 
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
+      <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
         <Button
           variant="contained"
           onClick={formik.handleSubmit}
           sx={{
-            width: 'auto',
-            maxWidth: '150px',
-            padding: '8px 16px',
+            width: "auto",
+            maxWidth: "150px",
+            padding: "8px 16px",
           }}
         >
           Submit
         </Button>
       </Box>
 
-      {error && <p style={{ color: 'red', textAlign: 'center' }}>{error}</p>}
+      {error && <p style={{ color: "red", textAlign: "center" }}>{error}</p>}
     </div>
   );
 };

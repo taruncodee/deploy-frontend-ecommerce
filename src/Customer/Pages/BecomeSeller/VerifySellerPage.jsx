@@ -1,36 +1,40 @@
-import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const VerifySellerPage = () => {
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const location = useLocation(); // To read query parameters
   const navigate = useNavigate(); // For programmatic navigation
 
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);
-    const otp = queryParams.get('otp');  // Get OTP from URL
+    const otp = queryParams.get("otp"); // Get OTP from URL
 
     if (otp) {
       verifyOtp(otp);
     } else {
-      setMessage('A verifying link has been sent to your email, please check and verify.');
+      setMessage(
+        "A verifying link has been sent to your email, please check and verify."
+      );
       setLoading(false);
     }
   }, [location]);
 
   const verifyOtp = async (otp) => {
     try {
-      const response = await axios.patch(`http://localhost:8080/seller/verify/${otp}`); // Use PATCH request
+      const response = await axios.patch(
+        `${process.env.REACT_APP_BACKEND_URL}/seller/verify/${otp}`
+      ); // Use PATCH request
 
       if (response.status === 200) {
-        setMessage('Your email has been verified successfully!');
+        setMessage("Your email has been verified successfully!");
       } else {
-        setMessage('Invalid OTP. Please try again.');
+        setMessage("Invalid OTP. Please try again.");
       }
     } catch (error) {
-      setMessage('An error occurred. Please try again later.');
+      setMessage("An error occurred. Please try again later.");
     } finally {
       setLoading(false);
     }
@@ -38,7 +42,7 @@ const VerifySellerPage = () => {
 
   // Handle the login redirect when button is clicked
   const handleLoginRedirect = () => {
-    navigate('/become-seller'); // Redirect to /become-seller
+    navigate("/become-seller"); // Redirect to /become-seller
   };
 
   return (
@@ -49,11 +53,19 @@ const VerifySellerPage = () => {
           <p className="loading-text">Verifying OTP...</p>
         ) : (
           <>
-            <p className={`message ${message.includes('successfully') ? 'success' : message.includes('error') ? 'error' : ''}`}>
+            <p
+              className={`message ${
+                message.includes("successfully")
+                  ? "success"
+                  : message.includes("error")
+                  ? "error"
+                  : ""
+              }`}
+            >
               {message}
             </p>
             {/* Show the button only if the message indicates success */}
-            {message === 'Your email has been verified successfully!' && (
+            {message === "Your email has been verified successfully!" && (
               <button onClick={handleLoginRedirect} className="login-button">
                 Please Login
               </button>

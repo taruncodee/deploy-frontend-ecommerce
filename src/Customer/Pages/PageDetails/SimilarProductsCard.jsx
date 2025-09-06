@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { Favorite } from '@mui/icons-material';
-import { Button } from '@mui/material';
-import { red, teal } from '@mui/material/colors';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { Favorite } from "@mui/icons-material";
+import { Button } from "@mui/material";
+import { red, teal } from "@mui/material/colors";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 const SimilarProductsCard = ({ product, excludeProductId }) => {
   const [currentImage, setCurrentImage] = useState(0);
@@ -14,10 +14,10 @@ const SimilarProductsCard = ({ product, excludeProductId }) => {
   const navigate = useNavigate(); // Initialize the navigate hook
 
   useEffect(() => {
-    const token = localStorage.getItem('userToken');
+    const token = localStorage.getItem("userToken");
     if (token) {
       axios
-        .get('http://localhost:8080/api/wishlist', {
+        .get(`${process.env.REACT_APP_BACKEND_URL}` + "/api/wishlist", {
           headers: { Authorization: `Bearer ${token}` },
         })
         .then((response) => {
@@ -28,7 +28,7 @@ const SimilarProductsCard = ({ product, excludeProductId }) => {
           setIsFavorited(isProductInWishlist); // Set favorite state
         })
         .catch((error) => {
-          console.error('Error fetching wishlist:', error);
+          console.error("Error fetching wishlist:", error);
         });
     }
   }, [product.id]);
@@ -36,15 +36,15 @@ const SimilarProductsCard = ({ product, excludeProductId }) => {
   // Handle adding/removing product from wishlist
   const handleFavoriteClick = async (e) => {
     e.stopPropagation(); // Prevent triggering card click
-    const token = localStorage.getItem('userToken');
+    const token = localStorage.getItem("userToken");
     if (!token) {
-      alert('Please log in to add to wishlist');
+      alert("Please log in to add to wishlist");
       return;
     }
 
     try {
       const response = await axios.post(
-        `http://localhost:8080/api/wishlist/add-product/${product.id}`,
+        `${process.env.REACT_APP_BACKEND_URL}/api/wishlist/add-product/${product.id}`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -52,7 +52,7 @@ const SimilarProductsCard = ({ product, excludeProductId }) => {
       // Toggle favorite state
       setIsFavorited(!isFavorited);
     } catch (error) {
-      console.error('Error updating wishlist:', error);
+      console.error("Error updating wishlist:", error);
     }
   };
 
@@ -75,11 +75,15 @@ const SimilarProductsCard = ({ product, excludeProductId }) => {
 
   // Handle product click to navigate to product details page
   const handleClick = () => {
-    navigate(`/product-details/${product.category.categoryId}/${product.title}/${product.id}`);
+    navigate(
+      `/product-details/${product.category.categoryId}/${product.title}/${product.id}`
+    );
   };
 
   return (
-    <div className="group px-4 relative " onClick={handleClick}> {/* Add onClick to trigger navigation */}
+    <div className="group px-4 relative " onClick={handleClick}>
+      {" "}
+      {/* Add onClick to trigger navigation */}
       <div
         className="card"
         onMouseEnter={() => setIsHovered(true)}
@@ -109,8 +113,12 @@ const SimilarProductsCard = ({ product, excludeProductId }) => {
       </div>
       <div className="details pt-3 space-y-1 group-hover-effect rounded-md">
         <div className="name">
-          <h2 className="text-lg font-semibold text-gray-800">{product.title}</h2>
-          <p className="text-sm text-gray-600">{product.color || 'Color not available'}</p>
+          <h2 className="text-lg font-semibold text-gray-800">
+            {product.title}
+          </h2>
+          <p className="text-sm text-gray-600">
+            {product.color || "Color not available"}
+          </p>
         </div>
         <div className="price flex items-center gap-3">
           <span className="font-sans text-gray-800 font-semibold">

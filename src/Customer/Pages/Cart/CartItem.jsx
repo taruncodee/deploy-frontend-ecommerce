@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { Close, Remove } from '@mui/icons-material';
-import { Button, Divider, IconButton } from '@mui/material';
-import AddCircleIcon from '@mui/icons-material/AddCircle';
-import axios from 'axios';
+import React, { useState } from "react";
+import { Close, Remove } from "@mui/icons-material";
+import { Button, Divider, IconButton } from "@mui/material";
+import AddCircleIcon from "@mui/icons-material/AddCircle";
+import axios from "axios";
 
 const CartItem = ({ item, updateCartItem, removeCartItem }) => {
   const [quantity, setQuantity] = useState(item.quantity);
@@ -11,9 +11,9 @@ const CartItem = ({ item, updateCartItem, removeCartItem }) => {
     let newQuantity = quantity;
 
     // Adjust quantity based on operation
-    if (operation === 'increment') {
+    if (operation === "increment") {
       newQuantity += 1;
-    } else if (operation === 'decrement' && quantity > 1) {
+    } else if (operation === "decrement" && quantity > 1) {
       newQuantity -= 1;
     }
 
@@ -21,9 +21,9 @@ const CartItem = ({ item, updateCartItem, removeCartItem }) => {
 
     // Send the updated quantity to the back-end API
     try {
-      const token = localStorage.getItem('userToken');
+      const token = localStorage.getItem("userToken");
       const response = await axios.put(
-        `http://localhost:8080/api/cart/item/${item.id}`,
+        `${process.env.REACT_APP_BACKEND_URL}/api/cart/item/${item.id}`,
         {
           productId: item.product.id,
           quantity: newQuantity,
@@ -39,14 +39,13 @@ const CartItem = ({ item, updateCartItem, removeCartItem }) => {
       // If the update is successful, call the callback to update the UI in the parent component
       updateCartItem(item.id, response.data);
     } catch (error) {
-      console.error('Error updating quantity:', error);
+      console.error("Error updating quantity:", error);
     }
   };
 
   const handleRemoveItem = () => {
     removeCartItem(item.id); // Call removeCartItem function passed from Cart.js
   };
-
 
   return (
     <div className="border rounded-md relative">
@@ -73,11 +72,16 @@ const CartItem = ({ item, updateCartItem, removeCartItem }) => {
       <div className="flex justify-between items-center">
         <div className="px-5 py-2 flex justify-between items-center">
           <div className="flex items-center gap-2 w-[140px] justify-between">
-            <Button onClick={() => handleUpdateQuantity('decrement')} disabled={quantity <= 1}>
+            <Button
+              onClick={() => handleUpdateQuantity("decrement")}
+              disabled={quantity <= 1}
+            >
               <Remove />
             </Button>
             <span>{quantity}</span>
-            <Button onClick={() => handleUpdateQuantity('increment')} disabled={item.product.quantity <= quantity}
+            <Button
+              onClick={() => handleUpdateQuantity("increment")}
+              disabled={item.product.quantity <= quantity}
             >
               <AddCircleIcon />
             </Button>

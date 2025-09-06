@@ -1,30 +1,30 @@
-import React, { useState } from 'react';
-import { Button, Step, StepLabel, Stepper } from '@mui/material';
-import { Navigate, useNavigate } from 'react-router-dom';  // Use useNavigate for navigation
-import BecomeSellerFormStep1 from './BecomeSellerFormStep1';
-import BecomeSellerFromStep2 from './BecomeSellerFromStep2';
-import BecomeSellerFromStep3 from './BecomeSellerFromStep3';
-import BecomeSellerFormStep4 from './BecomeSellerFormStep4';
-import { useFormik } from 'formik';
-import axios from 'axios';
+import React, { useState } from "react";
+import { Button, Step, StepLabel, Stepper } from "@mui/material";
+import { Navigate, useNavigate } from "react-router-dom"; // Use useNavigate for navigation
+import BecomeSellerFormStep1 from "./BecomeSellerFormStep1";
+import BecomeSellerFromStep2 from "./BecomeSellerFromStep2";
+import BecomeSellerFromStep3 from "./BecomeSellerFromStep3";
+import BecomeSellerFormStep4 from "./BecomeSellerFormStep4";
+import { useFormik } from "formik";
+import axios from "axios";
 
 const steps = [
   "Tax Details & Mobile",
   "Pickup Address",
   "Bank Details",
-  "Supplier Details"
+  "Supplier Details",
 ];
 
 const SellerAccountForm = () => {
   const [activeStep, setActiveStep] = useState(0);
-  const navigate = useNavigate();  // for navigation
+  const navigate = useNavigate(); // for navigation
 
   const handleStep = (value) => () => {
     if (value === -1) {
       activeStep > 0 && setActiveStep(activeStep + value);
     }
     if (value === 1) {
-      activeStep < (steps.length - 1) && setActiveStep(activeStep + value);
+      activeStep < steps.length - 1 && setActiveStep(activeStep + value);
     }
     if (activeStep === steps.length - 1) {
       handleCreateAccount();
@@ -33,12 +33,17 @@ const SellerAccountForm = () => {
 
   const handleCreateAccount = async () => {
     try {
-      const response = await axios.post('http://localhost:8080/seller', formik.values);
-      alert('Account created successfully. Please check your email to verify your account.');
-      navigate('/verify-seller');
+      const response = await axios.post(
+        `${process.env.REACT_APP_BACKEND_URL}` + "/seller",
+        formik.values
+      );
+      alert(
+        "Account created successfully. Please check your email to verify your account."
+      );
+      navigate("/verify-seller");
     } catch (error) {
-      console.error('Error creating account:', error);
-      alert('Error creating account. Please try again.');
+      console.error("Error creating account:", error);
+      alert("Error creating account. Please try again.");
     }
   };
 
@@ -71,11 +76,11 @@ const SellerAccountForm = () => {
         banner: "",
         businessAddress: "",
       },
-      password: ""
+      password: "",
     },
     onSubmit: (values) => {
       console.log(values, "formik submitted");
-    }
+    },
   });
 
   return (
@@ -89,18 +94,28 @@ const SellerAccountForm = () => {
       </Stepper>
       <section className="mt-20 space-y-10">
         <div>
-          {activeStep === 0 ? <BecomeSellerFormStep1 formik={formik} /> :
-            activeStep === 1 ? <BecomeSellerFromStep2 formik={formik} /> :
-            activeStep === 2 ? <BecomeSellerFromStep3 formik={formik} /> :
-            activeStep === 3 ? <BecomeSellerFormStep4 formik={formik} /> :
-            ""}
+          {activeStep === 0 ? (
+            <BecomeSellerFormStep1 formik={formik} />
+          ) : activeStep === 1 ? (
+            <BecomeSellerFromStep2 formik={formik} />
+          ) : activeStep === 2 ? (
+            <BecomeSellerFromStep3 formik={formik} />
+          ) : activeStep === 3 ? (
+            <BecomeSellerFormStep4 formik={formik} />
+          ) : (
+            ""
+          )}
         </div>
         <div className="flex items-center justify-between">
-          <Button onClick={handleStep(-1)} variant="contained" disabled={activeStep === 0}>
+          <Button
+            onClick={handleStep(-1)}
+            variant="contained"
+            disabled={activeStep === 0}
+          >
             Back
           </Button>
           <Button onClick={handleStep(1)} variant="contained">
-            {activeStep === (steps.length - 1) ? "Create Account" : "Continue"}
+            {activeStep === steps.length - 1 ? "Create Account" : "Continue"}
           </Button>
         </div>
       </section>

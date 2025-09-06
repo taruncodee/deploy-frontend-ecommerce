@@ -1,34 +1,47 @@
-import React, { useEffect, useState } from 'react';
-import ReviewCard from './ReviewCard';
-import { Divider, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField, Rating, Box, Typography } from '@mui/material';
-import { teal, purple, grey } from '@mui/material/colors';
-import axios from 'axios';
+import React, { useEffect, useState } from "react";
+import ReviewCard from "./ReviewCard";
+import {
+  Divider,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+  Rating,
+  Box,
+  Typography,
+} from "@mui/material";
+import { teal, purple, grey } from "@mui/material/colors";
+import axios from "axios";
 
 const Review = (prop) => {
   const [review, setReview] = useState([]);
   const [open, setOpen] = useState(false);
-  const [newReview, setNewReview] = useState({ text: '', rating: 0 });
-  const userToken = localStorage.getItem('userToken');
+  const [newReview, setNewReview] = useState({ text: "", rating: 0 });
+  const userToken = localStorage.getItem("userToken");
 
   const fetchReview = async (id) => {
     try {
-      const response = await axios.get(`http://localhost:8080/api/products/${id}/reviews`);
+      const response = await axios.get(
+        `${process.env.REACT_APP_BACKEND_URL}/api/products/${id}/reviews`
+      );
       setReview(response.data);
     } catch (error) {
-      console.error('Error fetching reviews:', error);
+      console.error("Error fetching reviews:", error);
     }
   };
 
   const handleClickOpen = () => setOpen(true);
   const handleClose = () => {
     setOpen(false);
-    setNewReview({ text: '', rating: 0 });
+    setNewReview({ text: "", rating: 0 });
   };
 
   const handleSubmit = async () => {
     try {
       const response = await axios.post(
-        `http://localhost:8080/api/products/${prop.products}/reviews`,
+        `${process.env.REACT_APP_BACKEND_URL}/api/products/${prop.products}/reviews`,
         {
           reviewText: newReview.text,
           reviewRating: newReview.rating,
@@ -42,7 +55,7 @@ const Review = (prop) => {
       fetchReview(prop.products);
       handleClose();
     } catch (error) {
-      console.error('Error adding review:', error);
+      console.error("Error adding review:", error);
     }
   };
 
@@ -62,14 +75,14 @@ const Review = (prop) => {
           onClick={handleClickOpen}
           sx={{
             backgroundColor: purple[700],
-            '&:hover': { backgroundColor: purple[700] },
+            "&:hover": { backgroundColor: purple[700] },
           }}
         >
           Add Review
         </Button>
       </Box>
 
-      <Box sx={{ maxHeight: 400, overflowY: 'auto' }}>
+      <Box sx={{ maxHeight: 400, overflowY: "auto" }}>
         {review.length > 0 ? (
           review.map((item, index) => (
             <div key={index} className="mb-4">
@@ -96,16 +109,24 @@ const Review = (prop) => {
             multiline
             rows={4}
             value={newReview.text}
-            onChange={(e) => setNewReview({ ...newReview, text: e.target.value })}
+            onChange={(e) =>
+              setNewReview({ ...newReview, text: e.target.value })
+            }
             sx={{ marginBottom: 2 }}
           />
           <Box className="flex items-center mt-2">
-            <Typography variant="body2" color="textSecondary" sx={{ marginRight: 2 }}>
+            <Typography
+              variant="body2"
+              color="textSecondary"
+              sx={{ marginRight: 2 }}
+            >
               Rating:
             </Typography>
             <Rating
               value={newReview.rating}
-              onChange={(e) => setNewReview({ ...newReview, rating: Number(e.target.value) })}
+              onChange={(e) =>
+                setNewReview({ ...newReview, rating: Number(e.target.value) })
+              }
               sx={{ marginTop: 1 }}
             />
           </Box>
@@ -120,7 +141,7 @@ const Review = (prop) => {
             color="primary"
             sx={{
               backgroundColor: purple[500],
-              '&:hover': { backgroundColor: purple[700] },
+              "&:hover": { backgroundColor: purple[700] },
             }}
           >
             Submit

@@ -1,6 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { Edit } from "@mui/icons-material";
-import { Avatar, Box, Button, Divider, Modal, Typography, CircularProgress, Card, CardContent, Grid } from "@mui/material";
+import {
+  Avatar,
+  Box,
+  Button,
+  Divider,
+  Modal,
+  Typography,
+  CircularProgress,
+  Card,
+  CardContent,
+  Grid,
+} from "@mui/material";
 import PersonalDetails from "./PersonalDetails";
 import BusinessDetails from "./BusinessDetails";
 import PickupAddress from "./PickupAddress";
@@ -17,8 +28,8 @@ const style = {
   boxShadow: 24,
   p: 4,
   borderRadius: 2,
-  maxHeight: '90vh',
-  overflowY: 'auto', // Allow scrolling within modal
+  maxHeight: "90vh",
+  overflowY: "auto", // Allow scrolling within modal
 };
 
 const Profile = () => {
@@ -33,7 +44,7 @@ const Profile = () => {
     const sellerToken = localStorage.getItem("sellerToken");
 
     if (sellerToken) {
-      fetch("http://localhost:8080/seller/profile", {
+      fetch(`${process.env.REACT_APP_BACKEND_URL}` + "/seller/profile", {
         method: "GET",
         headers: {
           Authorization: `Bearer ${sellerToken}`,
@@ -49,10 +60,7 @@ const Profile = () => {
           setError(error);
           setLoading(false);
         });
-
     }
-
-
   }, []);
 
   const handleOpen = (formName) => {
@@ -78,13 +86,20 @@ const Profile = () => {
   };
 
   const maskAccountNumber = (accountNumber) => {
-    return accountNumber ? accountNumber.slice(0, 4) + " **** **** ****" : "****";
+    return accountNumber
+      ? accountNumber.slice(0, 4) + " **** **** ****"
+      : "****";
   };
 
   // Loading spinner
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" height="100vh">
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        height="100vh"
+      >
         <CircularProgress size={50} />
       </Box>
     );
@@ -93,7 +108,12 @@ const Profile = () => {
   // Error handling
   if (error) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" height="100vh">
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        height="100vh"
+      >
         <Typography variant="h6" color="error" align="center">
           Something went wrong! Please try again later.
         </Typography>
@@ -104,7 +124,13 @@ const Profile = () => {
   return (
     <Box sx={{ padding: "20px 40px", backgroundColor: "#F5F7FB" }}>
       {/* Profile Header */}
-      <Box display="flex" flexDirection="column" alignItems="center" textAlign="center" mb={4}>
+      <Box
+        display="flex"
+        flexDirection="column"
+        alignItems="center"
+        textAlign="center"
+        mb={4}
+      >
         <Avatar
           sx={{ width: 120, height: 120, marginBottom: 2 }}
           src={profileData?.avatar || "https://via.placeholder.com/150"}
@@ -124,9 +150,27 @@ const Profile = () => {
       <Grid container spacing={4}>
         {/* Personal Details Section */}
         <Grid item xs={12} md={6}>
-          <Card sx={{ height: "100%", borderRadius: 3, boxShadow: 5, transition: "all 0.3s ease", ":hover": { boxShadow: 12 } }}>
-            <CardContent sx={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-              <Box display="flex" justifyContent="space-between" alignItems="center">
+          <Card
+            sx={{
+              height: "100%",
+              borderRadius: 3,
+              boxShadow: 5,
+              transition: "all 0.3s ease",
+              ":hover": { boxShadow: 12 },
+            }}
+          >
+            <CardContent
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+              }}
+            >
+              <Box
+                display="flex"
+                justifyContent="space-between"
+                alignItems="center"
+              >
                 <Typography variant="h6" color="primary" fontWeight="bold">
                   Personal Details
                 </Typography>
@@ -141,18 +185,42 @@ const Profile = () => {
                 </Button>
               </Box>
               <Divider sx={{ my: 2 }} />
-              <Typography variant="body1"><strong>Name:</strong> {profileData?.sellerName}</Typography>
-              <Typography variant="body1"><strong>Email:</strong> {profileData?.email}</Typography>
-              <Typography variant="body1"><strong>Mobile:</strong> {profileData?.mobile}</Typography>
+              <Typography variant="body1">
+                <strong>Name:</strong> {profileData?.sellerName}
+              </Typography>
+              <Typography variant="body1">
+                <strong>Email:</strong> {profileData?.email}
+              </Typography>
+              <Typography variant="body1">
+                <strong>Mobile:</strong> {profileData?.mobile}
+              </Typography>
             </CardContent>
           </Card>
         </Grid>
 
         {/* Business Details Section */}
         <Grid item xs={12} md={6}>
-          <Card sx={{ height: "100%", borderRadius: 3, boxShadow: 5, transition: "all 0.3s ease", ":hover": { boxShadow: 12 } }}>
-            <CardContent sx={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-              <Box display="flex" justifyContent="space-between" alignItems="center">
+          <Card
+            sx={{
+              height: "100%",
+              borderRadius: 3,
+              boxShadow: 5,
+              transition: "all 0.3s ease",
+              ":hover": { boxShadow: 12 },
+            }}
+          >
+            <CardContent
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+              }}
+            >
+              <Box
+                display="flex"
+                justifyContent="space-between"
+                alignItems="center"
+              >
                 <Typography variant="h6" color="primary" fontWeight="bold">
                   Business Details
                 </Typography>
@@ -167,18 +235,45 @@ const Profile = () => {
                 </Button>
               </Box>
               <Divider sx={{ my: 2 }} />
-              <Typography variant="body1"><strong>Business Name:</strong> {profileData?.businessDetails?.businessName}</Typography>
-              <Typography variant="body1"><strong>Business Email:</strong> {profileData?.businessDetails?.businessEmail}</Typography>
-              <Typography variant="body1"><strong>Business Mobile:</strong> {profileData?.businessDetails?.businessMobile}</Typography>
+              <Typography variant="body1">
+                <strong>Business Name:</strong>{" "}
+                {profileData?.businessDetails?.businessName}
+              </Typography>
+              <Typography variant="body1">
+                <strong>Business Email:</strong>{" "}
+                {profileData?.businessDetails?.businessEmail}
+              </Typography>
+              <Typography variant="body1">
+                <strong>Business Mobile:</strong>{" "}
+                {profileData?.businessDetails?.businessMobile}
+              </Typography>
             </CardContent>
           </Card>
         </Grid>
 
         {/* Pickup Address Section */}
         <Grid item xs={12} md={6}>
-          <Card sx={{ height: "100%", borderRadius: 3, boxShadow: 5, transition: "all 0.3s ease", ":hover": { boxShadow: 12 } }}>
-            <CardContent sx={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-              <Box display="flex" justifyContent="space-between" alignItems="center">
+          <Card
+            sx={{
+              height: "100%",
+              borderRadius: 3,
+              boxShadow: 5,
+              transition: "all 0.3s ease",
+              ":hover": { boxShadow: 12 },
+            }}
+          >
+            <CardContent
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+              }}
+            >
+              <Box
+                display="flex"
+                justifyContent="space-between"
+                alignItems="center"
+              >
                 <Typography variant="h6" color="primary" fontWeight="bold">
                   Pickup Address
                 </Typography>
@@ -193,20 +288,49 @@ const Profile = () => {
                 </Button>
               </Box>
               <Divider sx={{ my: 2 }} />
-              <Typography variant="body1"><strong>Street:</strong> {profileData?.pickupAddress?.address}</Typography>
-              <Typography variant="body1"><strong>Locality:</strong> {profileData?.pickupAddress?.locality}</Typography>
-              <Typography variant="body1"><strong>City:</strong> {profileData?.pickupAddress?.city}</Typography>
-              <Typography variant="body1"><strong>State:</strong> {profileData?.pickupAddress?.state}</Typography>
-              <Typography variant="body1"><strong>Pin Code:</strong> {profileData?.pickupAddress?.pinCode}</Typography>
+              <Typography variant="body1">
+                <strong>Street:</strong> {profileData?.pickupAddress?.address}
+              </Typography>
+              <Typography variant="body1">
+                <strong>Locality:</strong>{" "}
+                {profileData?.pickupAddress?.locality}
+              </Typography>
+              <Typography variant="body1">
+                <strong>City:</strong> {profileData?.pickupAddress?.city}
+              </Typography>
+              <Typography variant="body1">
+                <strong>State:</strong> {profileData?.pickupAddress?.state}
+              </Typography>
+              <Typography variant="body1">
+                <strong>Pin Code:</strong> {profileData?.pickupAddress?.pinCode}
+              </Typography>
             </CardContent>
           </Card>
         </Grid>
 
         {/* Bank Details Section */}
         <Grid item xs={12} md={6}>
-          <Card sx={{ height: "100%", borderRadius: 3, boxShadow: 5, transition: "all 0.3s ease", ":hover": { boxShadow: 12 } }}>
-            <CardContent sx={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-              <Box display="flex" justifyContent="space-between" alignItems="center">
+          <Card
+            sx={{
+              height: "100%",
+              borderRadius: 3,
+              boxShadow: 5,
+              transition: "all 0.3s ease",
+              ":hover": { boxShadow: 12 },
+            }}
+          >
+            <CardContent
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+              }}
+            >
+              <Box
+                display="flex"
+                justifyContent="space-between"
+                alignItems="center"
+              >
                 <Typography variant="h6" color="primary" fontWeight="bold">
                   Bank Details
                 </Typography>
@@ -221,9 +345,17 @@ const Profile = () => {
                 </Button>
               </Box>
               <Divider sx={{ my: 2 }} />
-              <Typography variant="body1"><strong>Account Number:</strong> {maskAccountNumber(profileData?.bankDetails?.accountNumber)}</Typography>
-              <Typography variant="body1"><strong>IFSC Code:</strong> {profileData?.bankDetails?.ifscCode}</Typography>
-              <Typography variant="body1"><strong>Account Holder Name:</strong> {profileData?.bankDetails?.accountHolderName}</Typography>
+              <Typography variant="body1">
+                <strong>Account Number:</strong>{" "}
+                {maskAccountNumber(profileData?.bankDetails?.accountNumber)}
+              </Typography>
+              <Typography variant="body1">
+                <strong>IFSC Code:</strong> {profileData?.bankDetails?.ifscCode}
+              </Typography>
+              <Typography variant="body1">
+                <strong>Account Holder Name:</strong>{" "}
+                {profileData?.bankDetails?.accountHolderName}
+              </Typography>
             </CardContent>
           </Card>
         </Grid>

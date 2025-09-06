@@ -1,40 +1,50 @@
-import { Delete } from '@mui/icons-material';
-import { Avatar, Box, Grid, IconButton, Rating, Typography } from '@mui/material';
-import { grey, purple } from '@mui/material/colors';
-import axios from 'axios';
-import React from 'react';
+import { Delete } from "@mui/icons-material";
+import {
+  Avatar,
+  Box,
+  Grid,
+  IconButton,
+  Rating,
+  Typography,
+} from "@mui/material";
+import { grey, purple } from "@mui/material/colors";
+import axios from "axios";
+import React from "react";
 
 const ReviewCard = (prop) => {
-  const userToken = localStorage.getItem('userToken');
+  const userToken = localStorage.getItem("userToken");
   const today = new Date();
-  const day = String(today.getDate()).padStart(2, '0'); // Pad single digits with leading zero
-  const month = String(today.getMonth() + 1).padStart(2, '0'); // Get month (0-11) and add 1
+  const day = String(today.getDate()).padStart(2, "0"); // Pad single digits with leading zero
+  const month = String(today.getMonth() + 1).padStart(2, "0"); // Get month (0-11) and add 1
   const year = today.getFullYear();
 
   const formattedDate = `${day}-${month}-${year}`;
 
   const handleDelete = async () => {
     try {
-      const response = await axios.delete(`http://localhost:8080/api/reviews/${prop.review.id}`, {
-        headers: {
-          Authorization: `Bearer ${userToken}`,
-        },
-      });
+      const response = await axios.delete(
+        `${process.env.REACT_APP_BACKEND_URL}/api/reviews/${prop.review.id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${userToken}`,
+          },
+        }
+      );
       window.location.reload();
     } catch (error) {
-      console.error('Error deleting review:', error);
+      console.error("Error deleting review:", error);
     }
   };
 
   return (
     <Box
       sx={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
         p: 3,
         border: `1px solid ${grey[300]}`,
-        borderRadius: '8px',
+        borderRadius: "8px",
         boxShadow: 2,
         mb: 2,
       }}

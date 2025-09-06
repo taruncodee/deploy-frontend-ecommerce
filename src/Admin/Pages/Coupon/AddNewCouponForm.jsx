@@ -1,11 +1,11 @@
-import React from 'react';
-import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
-import { useFormik } from 'formik';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { Box, Button, TextField, Grid, Paper, Typography } from '@mui/material';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
-import { CardGiftcard } from '@mui/icons-material';
+import React from "react";
+import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
+import { useFormik } from "formik";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { Box, Button, TextField, Grid, Paper, Typography } from "@mui/material";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import { CardGiftcard } from "@mui/icons-material";
 
 const AddNewCouponForm = () => {
   const navigate = useNavigate();
@@ -24,23 +24,34 @@ const AddNewCouponForm = () => {
         validityEndDate: values.validityEndDate?.toISOString(),
       };
       try {
-        const response = await axios.post('http://localhost:8080/api/coupons/admin/create', formattedValues);
-        console.log('Coupon created:', response.data);
+        const response = await axios.post(
+          `${process.env.REACT_APP_BACKEND_URL}` + "/api/coupons/admin/create",
+          formattedValues
+        );
+        console.log("Coupon created:", response.data);
         // You can add a success notification or redirect here
       } catch (error) {
-        console.error('Error creating coupon:', error);
+        console.error("Error creating coupon:", error);
       }
 
       // window.location.reload();
-      navigate('/admin/coupon')
+      navigate("/admin/coupon");
     },
   });
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', padding: '20px' }}>
-      <Paper elevation={3} sx={{ width: '100%', maxWidth: 600, padding: 3 }}>
-        <Typography variant="h5" component="h1" align="center" color="black" gutterBottom>
-          <CardGiftcard sx={{ marginRight: "10px", fontSize: "30px", paddingBottom: "5px" }} />
+    <div style={{ display: "flex", justifyContent: "center", padding: "20px" }}>
+      <Paper elevation={3} sx={{ width: "100%", maxWidth: 600, padding: 3 }}>
+        <Typography
+          variant="h5"
+          component="h1"
+          align="center"
+          color="black"
+          gutterBottom
+        >
+          <CardGiftcard
+            sx={{ marginRight: "10px", fontSize: "30px", paddingBottom: "5px" }}
+          />
           Create New Coupon
         </Typography>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -72,8 +83,14 @@ const AddNewCouponForm = () => {
                   type="number"
                   value={formik.values.discountPercentage}
                   onChange={formik.handleChange}
-                  error={formik.touched.discountPercentage && Boolean(formik.errors.discountPercentage)}
-                  helperText={formik.touched.discountPercentage && formik.errors.discountPercentage}
+                  error={
+                    formik.touched.discountPercentage &&
+                    Boolean(formik.errors.discountPercentage)
+                  }
+                  helperText={
+                    formik.touched.discountPercentage &&
+                    formik.errors.discountPercentage
+                  }
                   required
                   sx={{ marginBottom: 2 }}
                 />
@@ -88,8 +105,14 @@ const AddNewCouponForm = () => {
                   type="number"
                   value={formik.values.minimumOrderValue}
                   onChange={formik.handleChange}
-                  error={formik.touched.minimumOrderValue && Boolean(formik.errors.minimumOrderValue)}
-                  helperText={formik.touched.minimumOrderValue && formik.errors.minimumOrderValue}
+                  error={
+                    formik.touched.minimumOrderValue &&
+                    Boolean(formik.errors.minimumOrderValue)
+                  }
+                  helperText={
+                    formik.touched.minimumOrderValue &&
+                    formik.errors.minimumOrderValue
+                  }
                   required
                   sx={{ marginBottom: 2 }}
                 />
@@ -100,8 +123,12 @@ const AddNewCouponForm = () => {
                 <DatePicker
                   label="Validity Start Date"
                   value={formik.values.validityStartDate}
-                  onChange={(date) => formik.setFieldValue('validityStartDate', date)}
-                  renderInput={(params) => <TextField {...params} fullWidth sx={{ marginBottom: 2 }} />}
+                  onChange={(date) =>
+                    formik.setFieldValue("validityStartDate", date)
+                  }
+                  renderInput={(params) => (
+                    <TextField {...params} fullWidth sx={{ marginBottom: 2 }} />
+                  )}
                   required
                 />
               </Grid>
@@ -111,14 +138,17 @@ const AddNewCouponForm = () => {
                 <DatePicker
                   label="Validity End Date"
                   value={formik.values.validityEndDate}
-                  onChange={(date) => formik.setFieldValue('validityEndDate', date)}
-                  renderInput={(params) => <TextField {...params} fullWidth sx={{ marginBottom: 2 }} />}
+                  onChange={(date) =>
+                    formik.setFieldValue("validityEndDate", date)
+                  }
+                  renderInput={(params) => (
+                    <TextField {...params} fullWidth sx={{ marginBottom: 2 }} />
+                  )}
                   required
                 />
               </Grid>
 
               {/* Minimum Order Value */}
-
 
               {/* Submit Button */}
               <Grid item xs={12}>
@@ -128,10 +158,10 @@ const AddNewCouponForm = () => {
                   color="primary"
                   fullWidth
                   sx={{
-                    padding: '12px 0',
-                    fontSize: '16px',
-                    '&:hover': {
-                      backgroundColor: '#2c6df2', // Custom hover effect
+                    padding: "12px 0",
+                    fontSize: "16px",
+                    "&:hover": {
+                      backgroundColor: "#2c6df2", // Custom hover effect
                     },
                   }}
                 >

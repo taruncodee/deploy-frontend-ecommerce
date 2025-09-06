@@ -1,15 +1,24 @@
-import * as React from 'react';
-import { styled } from '@mui/material/styles';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell, { tableCellClasses } from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import Paper from '@mui/material/Paper';
-import { Button, IconButton, TablePagination, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from '@mui/material';
-import { Edit } from '@mui/icons-material';
-import axios from 'axios';
+import * as React from "react";
+import { styled } from "@mui/material/styles";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell, { tableCellClasses } from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Paper from "@mui/material/Paper";
+import {
+  Button,
+  IconButton,
+  TablePagination,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+} from "@mui/material";
+import { Edit } from "@mui/icons-material";
+import axios from "axios";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -22,10 +31,10 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
 }));
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
-  '&:nth-of-type(odd)': {
+  "&:nth-of-type(odd)": {
     backgroundColor: theme.palette.action.hover,
   },
-  '&:last-child td, &:last-child th': {
+  "&:last-child td, &:last-child th": {
     border: 0,
   },
 }));
@@ -41,44 +50,47 @@ export default function ProductTable() {
   const [openImageDialog, setOpenImageDialog] = React.useState(false); // Image gallery dialog state
   const [currentProductId, setCurrentProductId] = React.useState(null);
   const [currentProduct, setCurrentProduct] = React.useState({
-    title: '',
-    description: '',
-    mrpPrice: '',
-    sellingPrice: '',
-    discountPercent: '',
-    quantity: '',
-    color: '',
-    sizes: '',
+    title: "",
+    description: "",
+    mrpPrice: "",
+    sellingPrice: "",
+    discountPercent: "",
+    quantity: "",
+    color: "",
+    sizes: "",
   });
   const [selectedProductImages, setSelectedProductImages] = React.useState([]);
 
   // Fetch products on component mount or page change
   React.useEffect(() => {
     const fetchProducts = async () => {
-      const sellerToken = localStorage.getItem('sellerToken');
+      const sellerToken = localStorage.getItem("sellerToken");
       if (!sellerToken) {
-        setError('Seller token not found');
+        setError("Seller token not found");
         setLoading(false);
         return;
       }
 
       try {
-        const response = await axios.get('http://localhost:8080/seller/products', {
-          headers: {
-            Authorization: `Bearer ${sellerToken}`,
-          },
-          params: {
-            sellerId: localStorage.getItem('sellerId'),  // Get sellerId from localStorage
-            page: page,
-            size: rowsPerPage,
-          },
-        });
+        const response = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}` + "/seller/products",
+          {
+            headers: {
+              Authorization: `Bearer ${sellerToken}`,
+            },
+            params: {
+              sellerId: localStorage.getItem("sellerId"), // Get sellerId from localStorage
+              page: page,
+              size: rowsPerPage,
+            },
+          }
+        );
 
-        setProducts(response.data.content);  // Assuming the API returns `content` as product list
+        setProducts(response.data.content); // Assuming the API returns `content` as product list
         setTotalProducts(response.data.totalElements); // Update the total products count
         setLoading(false);
       } catch (err) {
-        setError('Failed to fetch products');
+        setError("Failed to fetch products");
         setLoading(false);
       }
     };
@@ -102,43 +114,48 @@ export default function ProductTable() {
   };
 
   const handleUpdateProduct = async () => {
-    const sellerToken = localStorage.getItem('sellerToken');
+    const sellerToken = localStorage.getItem("sellerToken");
     if (!sellerToken) {
-      alert('Seller token not found');
+      alert("Seller token not found");
       return;
     }
 
     try {
-      await axios.put(`http://localhost:8080/seller/products/${currentProductId}`, {
-        title: currentProduct.title,
-        description: currentProduct.description,
-        mrpPrice: currentProduct.mrpPrice,
-        sellingPrice: currentProduct.sellingPrice,
-        discountPercent: currentProduct.discountPercent,
-        quantity: currentProduct.quantity,
-        color: currentProduct.color,
-        sizes: currentProduct.sizes,
-      }, {
-        headers: {
-          Authorization: `Bearer ${sellerToken}`,
+      await axios.put(
+        `${process.env.REACT_APP_BACKEND_URL}/seller/products/${currentProductId}`,
+        {
+          title: currentProduct.title,
+          description: currentProduct.description,
+          mrpPrice: currentProduct.mrpPrice,
+          sellingPrice: currentProduct.sellingPrice,
+          discountPercent: currentProduct.discountPercent,
+          quantity: currentProduct.quantity,
+          color: currentProduct.color,
+          sizes: currentProduct.sizes,
         },
-      });
+        {
+          headers: {
+            Authorization: `Bearer ${sellerToken}`,
+          },
+        }
+      );
 
       setOpenProductDialog(false);
-      setCurrentProduct({ // Reset the form fields
-        title: '',
-        description: '',
-        mrpPrice: '',
-        sellingPrice: '',
-        discountPercent: '',
-        quantity: '',
-        color: '',
-        sizes: '',
+      setCurrentProduct({
+        // Reset the form fields
+        title: "",
+        description: "",
+        mrpPrice: "",
+        sellingPrice: "",
+        discountPercent: "",
+        quantity: "",
+        color: "",
+        sizes: "",
       });
       setPage(0); // Reset to first page
     } catch (err) {
-      console.error('Error updating product:', err);
-      alert('Failed to update product');
+      console.error("Error updating product:", err);
+      alert("Failed to update product");
     }
   };
 
@@ -185,22 +202,31 @@ export default function ProductTable() {
                     <img
                       src={product.images[0]} // Display only the first image
                       alt={`Product Image`}
-                      style={{ width: 100, height: 100, cursor: 'pointer', objectFit: 'cover' }}
+                      style={{
+                        width: 100,
+                        height: 100,
+                        cursor: "pointer",
+                        objectFit: "cover",
+                      }}
                       onClick={() => handleOpenImageDialog(product.images)} // Show all images in dialog
                     />
                   )}
                 </StyledTableCell>
                 <StyledTableCell align="right">{product.title}</StyledTableCell>
-                <StyledTableCell align="right">₹{product.mrpPrice}</StyledTableCell>
-                <StyledTableCell align="right">₹{product.sellingPrice}</StyledTableCell>
+                <StyledTableCell align="right">
+                  ₹{product.mrpPrice}
+                </StyledTableCell>
+                <StyledTableCell align="right">
+                  ₹{product.sellingPrice}
+                </StyledTableCell>
                 <StyledTableCell align="right">{product.color}</StyledTableCell>
                 <StyledTableCell align="right">
                   <Button
                     size="small"
-                    variant={product.quantity ? 'contained' : 'outlined'}
-                    color={product.quantity ? 'success' : 'error'}
+                    variant={product.quantity ? "contained" : "outlined"}
+                    color={product.quantity ? "success" : "error"}
                   >
-                    {product.quantity ? 'In Stock' : 'Out of Stock'}
+                    {product.quantity ? "In Stock" : "Out of Stock"}
                   </Button>
                 </StyledTableCell>
                 <StyledTableCell align="right">
@@ -229,16 +255,32 @@ export default function ProductTable() {
       />
 
       {/* Dialog for showing all images */}
-      <Dialog open={openImageDialog} onClose={() => setOpenImageDialog(false)} maxWidth="sm" fullWidth>
+      <Dialog
+        open={openImageDialog}
+        onClose={() => setOpenImageDialog(false)}
+        maxWidth="sm"
+        fullWidth
+      >
         <DialogTitle>Product Images</DialogTitle>
         <DialogContent>
-          <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              flexWrap: "wrap",
+            }}
+          >
             {selectedProductImages.map((image, index) => (
               <img
                 key={index}
                 src={image}
                 alt={`Product Image ${index + 1}`}
-                style={{ width: 150, height: 150, margin: 10, objectFit: 'cover' }}
+                style={{
+                  width: 150,
+                  height: 150,
+                  margin: 10,
+                  objectFit: "cover",
+                }}
               />
             ))}
           </div>
@@ -251,7 +293,10 @@ export default function ProductTable() {
       </Dialog>
 
       {/* Dialog for updating product details */}
-      <Dialog open={openProductDialog} onClose={() => setOpenProductDialog(false)}>
+      <Dialog
+        open={openProductDialog}
+        onClose={() => setOpenProductDialog(false)}
+      >
         <DialogTitle>Update Product Details</DialogTitle>
         <DialogContent>
           <TextField
@@ -261,7 +306,9 @@ export default function ProductTable() {
             type="text"
             fullWidth
             value={currentProduct.title}
-            onChange={(e) => setCurrentProduct({ ...currentProduct, title: e.target.value })}
+            onChange={(e) =>
+              setCurrentProduct({ ...currentProduct, title: e.target.value })
+            }
           />
           <TextField
             margin="dense"
@@ -269,7 +316,12 @@ export default function ProductTable() {
             type="text"
             fullWidth
             value={currentProduct.description}
-            onChange={(e) => setCurrentProduct({ ...currentProduct, description: e.target.value })}
+            onChange={(e) =>
+              setCurrentProduct({
+                ...currentProduct,
+                description: e.target.value,
+              })
+            }
           />
           <TextField
             margin="dense"
@@ -277,7 +329,9 @@ export default function ProductTable() {
             type="number"
             fullWidth
             value={currentProduct.mrpPrice}
-            onChange={(e) => setCurrentProduct({ ...currentProduct, mrpPrice: e.target.value })}
+            onChange={(e) =>
+              setCurrentProduct({ ...currentProduct, mrpPrice: e.target.value })
+            }
           />
           <TextField
             margin="dense"
@@ -285,7 +339,12 @@ export default function ProductTable() {
             type="number"
             fullWidth
             value={currentProduct.sellingPrice}
-            onChange={(e) => setCurrentProduct({ ...currentProduct, sellingPrice: e.target.value })}
+            onChange={(e) =>
+              setCurrentProduct({
+                ...currentProduct,
+                sellingPrice: e.target.value,
+              })
+            }
           />
           <TextField
             margin="dense"
@@ -293,7 +352,12 @@ export default function ProductTable() {
             type="number"
             fullWidth
             value={currentProduct.discountPercent}
-            onChange={(e) => setCurrentProduct({ ...currentProduct, discountPercent: e.target.value })}
+            onChange={(e) =>
+              setCurrentProduct({
+                ...currentProduct,
+                discountPercent: e.target.value,
+              })
+            }
           />
           <TextField
             margin="dense"
@@ -301,7 +365,9 @@ export default function ProductTable() {
             type="number"
             fullWidth
             value={currentProduct.quantity}
-            onChange={(e) => setCurrentProduct({ ...currentProduct, quantity: e.target.value })}
+            onChange={(e) =>
+              setCurrentProduct({ ...currentProduct, quantity: e.target.value })
+            }
           />
           {/* <TextField
             margin="dense"
@@ -317,11 +383,16 @@ export default function ProductTable() {
             type="text"
             fullWidth
             value={currentProduct.sizes}
-            onChange={(e) => setCurrentProduct({ ...currentProduct, sizes: e.target.value })}
+            onChange={(e) =>
+              setCurrentProduct({ ...currentProduct, sizes: e.target.value })
+            }
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenProductDialog(false)} sx={{ color: 'red' }}>
+          <Button
+            onClick={() => setOpenProductDialog(false)}
+            sx={{ color: "red" }}
+          >
             Cancel
           </Button>
           <Button onClick={handleUpdateProduct} color="primary">

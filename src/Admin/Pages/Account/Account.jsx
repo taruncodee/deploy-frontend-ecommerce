@@ -1,44 +1,62 @@
-import React, { useState, useEffect } from 'react';
-import ProfileFieldCard from '../../../Customer/Pages/Account/ProfileFieldCard'
-import { Divider, Card, CardContent, Typography, Box, IconButton, Dialog, DialogActions, DialogContent, DialogTitle, TextField, Button } from '@mui/material';
-import { Person, Email, Phone, AccountCircle, Edit } from '@mui/icons-material';
-import axios from 'axios';
+import React, { useState, useEffect } from "react";
+import ProfileFieldCard from "../../../Customer/Pages/Account/ProfileFieldCard";
+import {
+  Divider,
+  Card,
+  CardContent,
+  Typography,
+  Box,
+  IconButton,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+  Button,
+} from "@mui/material";
+import { Person, Email, Phone, AccountCircle, Edit } from "@mui/icons-material";
+import axios from "axios";
 
 const Account = () => {
-  const [userData, setUserData] = useState(null);  // State for user data
-  const [openDialog, setOpenDialog] = useState(false);  // For dialog visibility
-  const [newPhone, setNewPhone] = useState('');  // For holding updated phone number
+  const [userData, setUserData] = useState(null); // State for user data
+  const [openDialog, setOpenDialog] = useState(false); // For dialog visibility
+  const [newPhone, setNewPhone] = useState(""); // For holding updated phone number
   const [loading, setLoading] = useState(false);
 
   // Fetch user data when the component mounts
   useEffect(() => {
     const fetchUserData = async () => {
-      const token = localStorage.getItem('userToken');  // Get the JWT token from localStorage
+      const token = localStorage.getItem("userToken"); // Get the JWT token from localStorage
 
       if (token) {
         try {
-          const response = await axios.get('http://localhost:8080/users/profile', {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          });
-          setUserData(response.data);  // Set the user data
-          setNewPhone(response.data.mobile);  // Initialize phone number
+          const response = await axios.get(
+            `${process.env.REACT_APP_BACKEND_URL}` + "/users/profile",
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+          setUserData(response.data); // Set the user data
+          setNewPhone(response.data.mobile); // Initialize phone number
         } catch (error) {
-          console.error('Error fetching user data', error);
-          alert('Error fetching user details');
+          console.error("Error fetching user data", error);
+          alert("Error fetching user details");
         }
       }
     };
 
     fetchUserData();
-  }, []);  // Empty dependency array means this runs once when the component mounts
+  }, []); // Empty dependency array means this runs once when the component mounts
 
   // If userData is not yet loaded, show a loading message
   if (!userData) {
     return (
       <div className="flex justify-center items-center py-10">
-        <Typography variant="h6" color="textSecondary">Loading...</Typography>
+        <Typography variant="h6" color="textSecondary">
+          Loading...
+        </Typography>
       </div>
     );
   }
@@ -56,16 +74,16 @@ const Account = () => {
   // Handle the phone number update
   const handleUpdatePhone = async () => {
     if (newPhone === userData.mobile) {
-      alert('No changes detected');
+      alert("No changes detected");
       return;
     }
 
     setLoading(true);
 
     try {
-      const token = localStorage.getItem('userToken');
+      const token = localStorage.getItem("userToken");
       const response = await axios.patch(
-        'http://localhost:8080/users/update',
+        `${process.env.REACT_APP_BACKEND_URL}` + "/users/update",
         { mobile: newPhone },
         {
           headers: {
@@ -73,15 +91,14 @@ const Account = () => {
           },
         }
       );
-      alert('Phone number updated successfully!');
-      setOpenDialog(false);  // Close the dialog
+      alert("Phone number updated successfully!");
+      setOpenDialog(false); // Close the dialog
       setLoading(false);
       window.location.reload();
-
     } catch (error) {
-      console.error('Error updating phone number', error);
+      console.error("Error updating phone number", error);
       setLoading(false);
-      alert('Error updating phone number');
+      alert("Error updating phone number");
     }
   };
 
@@ -89,9 +106,17 @@ const Account = () => {
     <div className="flex justify-center py-10">
       <div className="w-full lg:w-[70%]">
         {/* Heading Section with Edit Icon */}
-        <Box display="flex" alignItems="center" pb={4} justifyContent="space-between">
+        <Box
+          display="flex"
+          alignItems="center"
+          pb={4}
+          justifyContent="space-between"
+        >
           <Box display="flex" alignItems="center">
-            <AccountCircle sx={{ fontSize: 30, color: 'primary.main', mr: 1 }} /> {/* Icon */}
+            <AccountCircle
+              sx={{ fontSize: 30, color: "primary.main", mr: 1 }}
+            />{" "}
+            {/* Icon */}
             <Typography variant="h5" color="textPrimary" fontWeight="bold">
               Personal Details
             </Typography>
@@ -151,7 +176,7 @@ const Account = () => {
             variant="contained"
             disabled={loading}
           >
-            {loading ? 'Updating...' : 'Update'}
+            {loading ? "Updating..." : "Update"}
           </Button>
         </DialogActions>
       </Dialog>

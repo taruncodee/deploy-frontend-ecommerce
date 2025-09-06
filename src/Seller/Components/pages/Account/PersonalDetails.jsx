@@ -19,11 +19,14 @@ const PersonalDetails = ({ profileData }) => {
       setLoading(true);
 
       try {
-        const response = await fetch("http://localhost:8080/seller/profile", {
-          headers: {
-            Authorization: `Bearer ${sellerToken}`,
-          },
-        });
+        const response = await fetch(
+          `${process.env.REACT_APP_BACKEND_URL}` + "/seller/profile",
+          {
+            headers: {
+              Authorization: `Bearer ${sellerToken}`,
+            },
+          }
+        );
 
         if (!response.ok) {
           throw new Error("Failed to fetch profile data");
@@ -36,7 +39,6 @@ const PersonalDetails = ({ profileData }) => {
           email: profileData.email || "",
           mobile: profileData.mobile || "",
         });
-
       } catch (err) {
         setError(err.message);
       } finally {
@@ -63,18 +65,21 @@ const PersonalDetails = ({ profileData }) => {
 
       setLoading(true);
       try {
-        const response = await fetch("http://localhost:8080/seller", {
-          method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${sellerToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            sellerName: values.sellerName,
-            email: values.email,
-            mobile: values.mobile,
-          }),
-        });
+        const response = await fetch(
+          `${process.env.REACT_APP_BACKEND_URL}` + "/seller",
+          {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${sellerToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              sellerName: values.sellerName,
+              email: values.email,
+              mobile: values.mobile,
+            }),
+          }
+        );
 
         if (!response.ok) {
           throw new Error("Failed to update profile");
@@ -85,7 +90,6 @@ const PersonalDetails = ({ profileData }) => {
 
         // Reload the page after successful form submission
         window.location.reload();
-
       } catch (err) {
         setError(err.message);
         console.log("Error:", err);

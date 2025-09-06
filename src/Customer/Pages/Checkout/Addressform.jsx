@@ -1,15 +1,23 @@
-import React, { useState } from 'react';
-import { Box, Button, Grid, TextField, Snackbar, CircularProgress, Alert } from '@mui/material';
+import React, { useState } from "react";
+import {
+  Box,
+  Button,
+  Grid,
+  TextField,
+  Snackbar,
+  CircularProgress,
+  Alert,
+} from "@mui/material";
 
 const AddressForm = ({ onClose }) => {
   const [formData, setFormData] = useState({
-    name: '',
-    mobile: '',
-    pinCode: '',
-    address: '',
-    locality: '',
-    city: '',
-    state: '',
+    name: "",
+    mobile: "",
+    pinCode: "",
+    address: "",
+    locality: "",
+    city: "",
+    state: "",
   });
 
   const [errors, setErrors] = useState({});
@@ -37,20 +45,32 @@ const AddressForm = ({ onClose }) => {
   // Validate each field
   const validateField = (name, value) => {
     switch (name) {
-      case 'name':
-        return !value || /[^A-Za-z\s]/.test(value) ? 'Name must only contain alphabets and spaces' : null;
-      case 'mobile':
-        return !value || !/^[6-9][0-9]{9}$/.test(value) ? 'Mobile number must start between 6 to 0' : null;
-      case 'pinCode':
-        return !value || !/^\d{6}$/.test(value) ? 'Pin Code must only contain digits' : null;
-      case 'locality':
-        return !value || /[^A-Za-z\s]/.test(value) ? 'Locality must only contain alphabets and spaces' : null;
-      case 'city':
-        return !value || /[^A-Za-z\s]/.test(value) ? 'City must only contain alphabets and spaces' : null;
-      case 'state':
-        return !value || /[^A-Za-z\s]/.test(value) ? 'State must only contain alphabets and spaces' : null;
-      case 'address':
-        return !value ? 'Address is required' : null;
+      case "name":
+        return !value || /[^A-Za-z\s]/.test(value)
+          ? "Name must only contain alphabets and spaces"
+          : null;
+      case "mobile":
+        return !value || !/^[6-9][0-9]{9}$/.test(value)
+          ? "Mobile number must start between 6 to 0"
+          : null;
+      case "pinCode":
+        return !value || !/^\d{6}$/.test(value)
+          ? "Pin Code must only contain digits"
+          : null;
+      case "locality":
+        return !value || /[^A-Za-z\s]/.test(value)
+          ? "Locality must only contain alphabets and spaces"
+          : null;
+      case "city":
+        return !value || /[^A-Za-z\s]/.test(value)
+          ? "City must only contain alphabets and spaces"
+          : null;
+      case "state":
+        return !value || /[^A-Za-z\s]/.test(value)
+          ? "State must only contain alphabets and spaces"
+          : null;
+      case "address":
+        return !value ? "Address is required" : null;
       default:
         return null;
     }
@@ -75,24 +95,24 @@ const AddressForm = ({ onClose }) => {
       setSubmitError(null);
       setSubmitSuccess(false);
 
-      const token = localStorage.getItem('userToken');
+      const token = localStorage.getItem("userToken");
       if (!token) {
         setIsSubmitting(false);
-        setSubmitError('User is not authenticated');
+        setSubmitError("User is not authenticated");
         return;
       }
 
-      fetch('http://localhost:8080/users/add-address', {
-        method: 'POST',
+      fetch(`${process.env.REACT_APP_BACKEND_URL}` + "/users/add-address", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(formData),
       })
         .then((response) => {
           if (!response.ok) {
-            throw new Error('Failed to add address');
+            throw new Error("Failed to add address");
           }
           return response.json();
         })
@@ -105,7 +125,7 @@ const AddressForm = ({ onClose }) => {
         })
         .catch((error) => {
           setIsSubmitting(false);
-          setSubmitError('Failed to add address. Please try again.');
+          setSubmitError("Failed to add address. Please try again.");
           setOpenSnackbar(true);
         });
     }
@@ -117,7 +137,15 @@ const AddressForm = ({ onClose }) => {
   };
 
   return (
-    <Box sx={{ padding: '20px', maxWidth: 600, margin: '0 auto', backgroundColor: '#f9f9f9', borderRadius: '8px' }}>
+    <Box
+      sx={{
+        padding: "20px",
+        maxWidth: 600,
+        margin: "0 auto",
+        backgroundColor: "#f9f9f9",
+        borderRadius: "8px",
+      }}
+    >
       <form onSubmit={handleSubmit}>
         <Grid container spacing={3}>
           {/* Name Field */}
@@ -131,7 +159,10 @@ const AddressForm = ({ onClose }) => {
               error={!!errors.name}
               helperText={errors.name}
               sx={{
-                '& .MuiInputBase-root': { borderRadius: '8px', backgroundColor: '#fff' },
+                "& .MuiInputBase-root": {
+                  borderRadius: "8px",
+                  backgroundColor: "#fff",
+                },
               }}
             />
           </Grid>
@@ -148,7 +179,10 @@ const AddressForm = ({ onClose }) => {
               helperText={errors.mobile}
               inputProps={{ maxLength: 10 }} // Set maxLength for mobile
               sx={{
-                '& .MuiInputBase-root': { borderRadius: '8px', backgroundColor: '#fff' },
+                "& .MuiInputBase-root": {
+                  borderRadius: "8px",
+                  backgroundColor: "#fff",
+                },
               }}
             />
           </Grid>
@@ -165,7 +199,10 @@ const AddressForm = ({ onClose }) => {
               helperText={errors.pinCode}
               inputProps={{ maxLength: 6 }} // Set maxLength for pin code
               sx={{
-                '& .MuiInputBase-root': { borderRadius: '8px', backgroundColor: '#fff' },
+                "& .MuiInputBase-root": {
+                  borderRadius: "8px",
+                  backgroundColor: "#fff",
+                },
               }}
             />
           </Grid>
@@ -181,7 +218,10 @@ const AddressForm = ({ onClose }) => {
               error={!!errors.address}
               helperText={errors.address}
               sx={{
-                '& .MuiInputBase-root': { borderRadius: '8px', backgroundColor: '#fff' },
+                "& .MuiInputBase-root": {
+                  borderRadius: "8px",
+                  backgroundColor: "#fff",
+                },
               }}
             />
           </Grid>
@@ -197,7 +237,10 @@ const AddressForm = ({ onClose }) => {
               error={!!errors.locality}
               helperText={errors.locality}
               sx={{
-                '& .MuiInputBase-root': { borderRadius: '8px', backgroundColor: '#fff' },
+                "& .MuiInputBase-root": {
+                  borderRadius: "8px",
+                  backgroundColor: "#fff",
+                },
               }}
             />
           </Grid>
@@ -213,7 +256,10 @@ const AddressForm = ({ onClose }) => {
               error={!!errors.city}
               helperText={errors.city}
               sx={{
-                '& .MuiInputBase-root': { borderRadius: '8px', backgroundColor: '#fff' },
+                "& .MuiInputBase-root": {
+                  borderRadius: "8px",
+                  backgroundColor: "#fff",
+                },
               }}
             />
           </Grid>
@@ -229,30 +275,33 @@ const AddressForm = ({ onClose }) => {
               error={!!errors.state}
               helperText={errors.state}
               sx={{
-                '& .MuiInputBase-root': { borderRadius: '8px', backgroundColor: '#fff' },
+                "& .MuiInputBase-root": {
+                  borderRadius: "8px",
+                  backgroundColor: "#fff",
+                },
               }}
             />
           </Grid>
 
           <Grid item xs={12}>
-            <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+            <Box sx={{ display: "flex", justifyContent: "center" }}>
               <Button
                 type="submit"
                 variant="contained"
                 size="small"
                 sx={{
-                  py: '6px',
-                  backgroundColor: '#4B0082',
-                  '&:hover': { backgroundColor: '#4B0082' },
-                  borderRadius: '4px',
-                  textTransform: 'none',
+                  py: "6px",
+                  backgroundColor: "#4B0082",
+                  "&:hover": { backgroundColor: "#4B0082" },
+                  borderRadius: "4px",
+                  textTransform: "none",
                 }}
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
-                  <CircularProgress size={24} sx={{ color: 'white' }} />
+                  <CircularProgress size={24} sx={{ color: "white" }} />
                 ) : (
-                  'Add Address'
+                  "Add Address"
                 )}
               </Button>
             </Box>
@@ -260,9 +309,19 @@ const AddressForm = ({ onClose }) => {
         </Grid>
       </form>
 
-      <Snackbar open={openSnackbar} autoHideDuration={6000} onClose={handleCloseSnackbar}>
-        <Alert onClose={handleCloseSnackbar} severity={submitSuccess ? 'success' : 'error'} sx={{ width: '100%' }}>
-          {submitSuccess ? 'Address added successfully!' : submitError || 'An unexpected error occurred.'}
+      <Snackbar
+        open={openSnackbar}
+        autoHideDuration={6000}
+        onClose={handleCloseSnackbar}
+      >
+        <Alert
+          onClose={handleCloseSnackbar}
+          severity={submitSuccess ? "success" : "error"}
+          sx={{ width: "100%" }}
+        >
+          {submitSuccess
+            ? "Address added successfully!"
+            : submitError || "An unexpected error occurred."}
         </Alert>
       </Snackbar>
     </Box>

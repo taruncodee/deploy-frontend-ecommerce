@@ -1,11 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import UserAddressCard from './UserAddressCard';
-import AddressForm from '../Checkout/Addressform';
-import { Button, Typography, CircularProgress, Box, Dialog, DialogActions, DialogContent, DialogTitle, Snackbar } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add'; // Import the Add icon
-import CloseIcon from '@mui/icons-material/Close';
-import { green, red } from '@mui/material/colors';
-import { LocationOn } from '@mui/icons-material';
+import React, { useState, useEffect } from "react";
+import UserAddressCard from "./UserAddressCard";
+import AddressForm from "../Checkout/Addressform";
+import {
+  Button,
+  Typography,
+  CircularProgress,
+  Box,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Snackbar,
+} from "@mui/material";
+import AddIcon from "@mui/icons-material/Add"; // Import the Add icon
+import CloseIcon from "@mui/icons-material/Close";
+import { green, red } from "@mui/material/colors";
+import { LocationOn } from "@mui/icons-material";
 
 const Address = () => {
   const [userData, setUserData] = useState(null);
@@ -14,38 +24,38 @@ const Address = () => {
   const [selectedAddressId, setSelectedAddressId] = useState(null); // Track selected address
   const [showForm, setShowForm] = useState(false); // Manage form visibility
   const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [snackbarMessage, setSnackbarMessage] = useState('');
-  const [snackbarSeverity, setSnackbarSeverity] = useState('success');
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState("success");
 
   // Fetch user data from the backend
   useEffect(() => {
-    const token = localStorage.getItem('userToken'); // Get token from localStorage
+    const token = localStorage.getItem("userToken"); // Get token from localStorage
     if (token) {
       // Fetch user profile data
-      fetch('http://localhost:8080/users/profile', {
-        method: 'GET',
+      fetch(`${process.env.REACT_APP_BACKEND_URL}` + "/users/profile", {
+        method: "GET",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`, // Pass token in Authorization header
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`, // Pass token in Authorization header
         },
       })
-        .then(response => {
+        .then((response) => {
           if (!response.ok) {
-            throw new Error('Failed to fetch user data');
+            throw new Error("Failed to fetch user data");
           }
           return response.json();
         })
-        .then(data => {
+        .then((data) => {
           setUserData(data); // Store the user data
           setLoading(false); // Stop loading
         })
-        .catch(error => {
+        .catch((error) => {
           setError(error.message); // Handle error
           setLoading(false); // Stop loading
         });
     } else {
       setLoading(false);
-      setError('User is not authenticated');
+      setError("User is not authenticated");
     }
   }, []);
 
@@ -66,8 +76,8 @@ const Address = () => {
   };
 
   const handleAddAddress = () => {
-    setSnackbarMessage('New address added successfully!');
-    setSnackbarSeverity('success');
+    setSnackbarMessage("New address added successfully!");
+    setSnackbarSeverity("success");
     setOpenSnackbar(true);
     setShowForm(false); // Close form after adding address
   };
@@ -113,11 +123,12 @@ const Address = () => {
         </Button>
       </div> */}
 
-
       <div className="flex justify-between items-center mb-8">
         {/* Left section - Icon and Heading */}
         <div className="flex items-center">
-          <LocationOn sx={{ fontSize: 30, color: 'primary.main', marginRight: 1 }} />
+          <LocationOn
+            sx={{ fontSize: 30, color: "primary.main", marginRight: 1 }}
+          />
           <Typography variant="h5" color="textPrimary" fontWeight="bold">
             My Addresses
           </Typography>
@@ -131,11 +142,11 @@ const Address = () => {
           sx={{
             paddingX: 4,
             paddingY: 1.5,
-            '&:hover': {
-              backgroundColor: 'primary.dark',
+            "&:hover": {
+              backgroundColor: "primary.dark",
             },
             boxShadow: 3,
-            borderRadius: '12px',
+            borderRadius: "12px",
           }}
           startIcon={<AddIcon />} // Add icon before text
         >
@@ -165,8 +176,8 @@ const Address = () => {
             sx={{
               paddingX: 4,
               paddingY: 1.5,
-              '&:hover': {
-                backgroundColor: 'primary.light',
+              "&:hover": {
+                backgroundColor: "primary.light",
               },
             }}
           >
@@ -182,31 +193,31 @@ const Address = () => {
         maxWidth="sm"
         fullWidth
         sx={{
-          borderRadius: '8px',
-          boxShadow: '0px 4px 15px rgba(0, 0, 0, 0.1)',
+          borderRadius: "8px",
+          boxShadow: "0px 4px 15px rgba(0, 0, 0, 0.1)",
         }}
       >
         {/* Dialog Title */}
         <DialogTitle
           sx={{
-            fontSize: '1.5rem',
-            fontWeight: 'bold',
-            color: '#4B0082', // Dark purple title
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
+            fontSize: "1.5rem",
+            fontWeight: "bold",
+            color: "#4B0082", // Dark purple title
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
           }}
         >
-          <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+          <Typography variant="h6" sx={{ fontWeight: "bold" }}>
             Add New Address
           </Typography>
           <Button
             onClick={handleCloseForm}
             sx={{
               padding: 0,
-              minWidth: 'auto',
-              color: '#4B0082', // Dark purple close icon
-              '&:hover': { backgroundColor: 'transparent' },
+              minWidth: "auto",
+              color: "#4B0082", // Dark purple close icon
+              "&:hover": { backgroundColor: "transparent" },
             }}
           >
             <CloseIcon />
@@ -225,9 +236,10 @@ const Address = () => {
         message={snackbarMessage}
         severity={snackbarSeverity}
         sx={{
-          '& .MuiSnackbarContent-root': {
-            backgroundColor: snackbarSeverity === 'success' ? green[500] : red[500],
-            color: 'white',
+          "& .MuiSnackbarContent-root": {
+            backgroundColor:
+              snackbarSeverity === "success" ? green[500] : red[500],
+            color: "white",
           },
         }}
       />

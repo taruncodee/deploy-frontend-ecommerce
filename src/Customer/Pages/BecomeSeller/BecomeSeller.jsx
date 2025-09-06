@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import SellerAccountForm from './SellerAccountForm';
-import SellerLoginForm from './SellerLoginForm';
-import { Button, Box, Typography, Paper } from '@mui/material';
-import axios from 'axios';
-import { Formik } from 'formik';
+import React, { useState } from "react";
+import SellerAccountForm from "./SellerAccountForm";
+import SellerLoginForm from "./SellerLoginForm";
+import { Button, Box, Typography, Paper } from "@mui/material";
+import axios from "axios";
+import { Formik } from "formik";
 
 const BecomeSeller = () => {
   const [isLogin, setIsLogin] = useState(false);
@@ -37,12 +37,15 @@ const BecomeSeller = () => {
         businessDetails: Formik.values.businessDetails,
       };
 
-      const response = await axios.post('http://localhost:8080/seller', sellerData);
+      const response = await axios.post(
+        `${process.env.REACT_APP_BACKEND_URL}` + "/seller",
+        sellerData
+      );
 
-      console.log('Seller created successfully', response.data);
+      console.log("Seller created successfully", response.data);
     } catch (error) {
-      console.error('Error creating seller:', error.response || error.message);
-      alert('Failed to create account. Please try again later.');
+      console.error("Error creating seller:", error.response || error.message);
+      alert("Failed to create account. Please try again later.");
     }
   };
 
@@ -55,37 +58,43 @@ const BecomeSeller = () => {
       bgcolor="#f4f7fc"
       padding={2}
     >
-      <Paper elevation={3} sx={{ padding: 4, borderRadius: 3, width: '100%', maxWidth: '600px' }}>
-        <Typography variant="h5" textAlign="center" mb={3} fontWeight="bold" color="primary">
-          {isLogin ? 'Seller Login' : 'Become a Seller'}
+      <Paper
+        elevation={3}
+        sx={{ padding: 4, borderRadius: 3, width: "100%", maxWidth: "600px" }}
+      >
+        <Typography
+          variant="h5"
+          textAlign="center"
+          mb={3}
+          fontWeight="bold"
+          color="primary"
+        >
+          {isLogin ? "Seller Login" : "Become a Seller"}
         </Typography>
 
-        <Box>
-          {!isLogin ? <SellerAccountForm /> : <SellerLoginForm />}
-        </Box>
+        <Box>{!isLogin ? <SellerAccountForm /> : <SellerLoginForm />}</Box>
 
         <Box mt={3} textAlign="center">
           <Typography variant="body2" color="textSecondary" mb={2}>
-            {isLogin ? "Don't have an account?" : 'Already have an account?'}
+            {isLogin ? "Don't have an account?" : "Already have an account?"}
           </Typography>
           <Button
             variant="contained"
             color="primary"
             onClick={handleShowPage}
             sx={{
-              padding: '12px 24px',
-              textTransform: 'none',
-              fontWeight: 'bold',
-              width: 'auto',
-              margin: '0 auto',
-              display: 'block',
-              maxWidth: '500px',
-              borderRadius: '4px',
+              padding: "12px 24px",
+              textTransform: "none",
+              fontWeight: "bold",
+              width: "auto",
+              margin: "0 auto",
+              display: "block",
+              maxWidth: "500px",
+              borderRadius: "4px",
             }}
           >
-            {isLogin ? 'Register' : 'Login'}
+            {isLogin ? "Register" : "Login"}
           </Button>
-
         </Box>
       </Paper>
     </Box>

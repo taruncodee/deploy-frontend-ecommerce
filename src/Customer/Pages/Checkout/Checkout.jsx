@@ -1,10 +1,10 @@
-import { Box, Button, Modal, TextField } from '@mui/material';
-import React, { useState, useEffect } from 'react';
-import AddressCard from './AddressCard';
-import PricingCart from '../Cart/PricingCart';
-import { useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import AddressForm from './Addressform';
+import { Box, Button, Modal, TextField } from "@mui/material";
+import React, { useState, useEffect } from "react";
+import AddressCard from "./AddressCard";
+import PricingCart from "../Cart/PricingCart";
+import { useLocation, useNavigate } from "react-router-dom";
+import axios from "axios";
+import AddressForm from "./Addressform";
 
 const Checkout = () => {
   const { state } = useLocation();
@@ -17,22 +17,25 @@ const Checkout = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const userToken = localStorage.getItem('userToken');
+    const userToken = localStorage.getItem("userToken");
     if (!userToken) {
-      navigate('/login');
+      navigate("/login");
       return;
     }
 
     const fetchAddresses = async () => {
       try {
-        const response = await axios.get('http://localhost:8080/users/profile', {
-          headers: {
-            Authorization: `Bearer ${userToken}`,
-          },
-        });
+        const response = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}` + "/users/profile",
+          {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          }
+        );
         setAddresses(response.data.addresses);
       } catch (error) {
-        console.error('Error fetching user addresses:', error);
+        console.error("Error fetching user addresses:", error);
       }
     };
 
@@ -43,17 +46,20 @@ const Checkout = () => {
   const handleClose = () => setOpen(false);
 
   const handleAddressSelect = (addressId) => {
-    const address = addresses.find(address => address.id === addressId);
+    const address = addresses.find((address) => address.id === addressId);
     setSelectedAddress(address);
   };
 
   const fetchUserWallet = async () => {
-    const userToken = localStorage.getItem('userToken');
-    const response = await axios.get(`http://localhost:8080/users/getWalletBalance`, {
-      headers: {
-        Authorization: `Bearer ${userToken}`,
-      },
-    });
+    const userToken = localStorage.getItem("userToken");
+    const response = await axios.get(
+      `${process.env.REACT_APP_BACKEND_URL}/users/getWalletBalance`,
+      {
+        headers: {
+          Authorization: `Bearer ${userToken}`,
+        },
+      }
+    );
     if (response.data === "") setWalletBalance(0);
     else setWalletBalance(response.data);
   };
@@ -62,14 +68,18 @@ const Checkout = () => {
     let value = e.target.value;
 
     // If the value is empty (i.e., user backspaces everything), set it to 0
-    if (value === '') {
-      setUsedWalletBalance('');
+    if (value === "") {
+      setUsedWalletBalance("");
     } else {
       // If the value is a valid number and within range, set it as the used wallet balance
       const parsedValue = parseFloat(value);
 
       // Ensure the value is not below 0 and within the wallet balance and cart total limit
-      if (parsedValue >= 0 && parsedValue <= walletBalance && parsedValue <= cartData.totalSellingPrice) {
+      if (
+        parsedValue >= 0 &&
+        parsedValue <= walletBalance &&
+        parsedValue <= cartData.totalSellingPrice
+      ) {
         setUsedWalletBalance(parsedValue);
       }
     }
@@ -80,7 +90,7 @@ const Checkout = () => {
   }, []);
 
   const handlePayment = async () => {
-    const userToken = localStorage.getItem('userToken');
+    const userToken = localStorage.getItem("userToken");
 
     if (!selectedAddress) {
       alert("Please select a shipping address.");
@@ -88,31 +98,34 @@ const Checkout = () => {
     }
 
     console.log("selectedAddress" + selectedAddress);
-    console.log("used wallet balance-->", usedWalletBalance)
+    console.log("used wallet balance-->", usedWalletBalance);
     try {
       let result = false;
       if (cartData && cartData.cartItems && cartData.cartItems.length > 0) {
         result = await axios.get(
-          `http://localhost:8080/api/orders/verify`,
+          `${process.env.REACT_APP_BACKEND_URL}/api/orders/verify`,
           {
             headers: {
               Authorization: `Bearer ${userToken}`,
             },
-            params: { usedWalletBalance: usedWalletBalance }
+            params: { usedWalletBalance: usedWalletBalance },
           }
         );
       }
-      console.log("------------------------------------------------------------------")
-      console.log(result)
-      console.log("------------------------------------------------------------------")
+      console.log(
+        "------------------------------------------------------------------"
+      );
+      console.log(result);
+      console.log(
+        "------------------------------------------------------------------"
+      );
       if (result.data === false) {
         alert("Items out of stock");
         return;
       }
 
-
       const response = await axios.post(
-        `http://localhost:8080/api/orders`,
+        `${process.env.REACT_APP_BACKEND_URL}/api/orders`,
         selectedAddress,
         {
           headers: {
@@ -124,28 +137,29 @@ const Checkout = () => {
       console.log(cartData);
       if (cartData && cartData.cartItems && cartData.cartItems.length > 0) {
         for (let item of cartData.cartItems) {
-          await axios.delete(`http://localhost:8080/api/cart/item/${item.id}`, {
-            headers: {
-              Authorization: `Bearer ${userToken}`,
-            },
-          });
+          await axios.delete(
+            `${process.env.REACT_APP_BACKEND_URL}/api/cart/item/${item.id}`,
+            {
+              headers: {
+                Authorization: `Bearer ${userToken}`,
+              },
+            }
+          );
         }
       }
 
       setCartData(null);
-      localStorage.removeItem('cartData');
+      localStorage.removeItem("cartData");
 
       // navigate('/account/orders');
-      navigate('/payment-processing');
-
+      navigate("/payment-processing");
     } catch (error) {
-      console.error('Error creating order:', error);
+      console.error("Error creating order:", error);
       if (error.response) {
-        console.error('Response error data:', error.response.data);
+        console.error("Response error data:", error.response.data);
       }
     }
   };
-
 
   return (
     <>
@@ -153,10 +167,25 @@ const Checkout = () => {
         <div className="lg:grid lg:grid-cols-12 lg:gap-9">
           {/* Left Section: Address */}
           <div className="col-span-7 space-y-5">
-            <div className="space-y-5 p-5 rounded-md border" style={{ backgroundColor: '#ffffff', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)' }}>
+            <div
+              className="space-y-5 p-5 rounded-md border"
+              style={{
+                backgroundColor: "#ffffff",
+                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
+              }}
+            >
               <div className="flex justify-between items-center">
                 <h1 className="font-semibold">Select Address</h1>
-                <Button onClick={handleOpen} style={{ backgroundColor: '#00796b', color: '#fff', textTransform: 'none', padding: '8px 16px', fontSize: '0.875rem' }}>
+                <Button
+                  onClick={handleOpen}
+                  style={{
+                    backgroundColor: "#00796b",
+                    color: "#fff",
+                    textTransform: "none",
+                    padding: "8px 16px",
+                    fontSize: "0.875rem",
+                  }}
+                >
                   Add New Address
                 </Button>
               </div>
@@ -182,7 +211,13 @@ const Checkout = () => {
 
           {/* Right Section: Wallet and Pay Now */}
           <div className="col-span-5 space-y-5">
-            <div className="space-y-5 p-5 rounded-md border" style={{ backgroundColor: '#ffffff', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)' }}>
+            <div
+              className="space-y-5 p-5 rounded-md border"
+              style={{
+                backgroundColor: "#ffffff",
+                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
+              }}
+            >
               <h2 className="font-semibold">Use Wallet Balance</h2>
               <div className="flex items-center space-x-3">
                 <TextField
@@ -191,7 +226,10 @@ const Checkout = () => {
                   onChange={handleWalletBalanceChange}
                   inputProps={{
                     min: 0,
-                    max: Math.min(walletBalance, cartData ? cartData.totalSellingPrice : 0),
+                    max: Math.min(
+                      walletBalance,
+                      cartData ? cartData.totalSellingPrice : 0
+                    ),
                   }}
                   fullWidth
                   helperText={`Available Balance: ${walletBalance}`}
@@ -201,9 +239,17 @@ const Checkout = () => {
               </div>
             </div>
 
-            <div className="space-y-5 p-5 rounded-md border" style={{ backgroundColor: '#ffffff', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)' }}>
+            <div
+              className="space-y-5 p-5 rounded-md border"
+              style={{
+                backgroundColor: "#ffffff",
+                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
+              }}
+            >
               <PricingCart
-                totalSellingPrice={cartData ? cartData.totalSellingPrice - usedWalletBalance : 0}
+                totalSellingPrice={
+                  cartData ? cartData.totalSellingPrice - usedWalletBalance : 0
+                }
                 totalItem={cartData ? cartData.totalItem : 0}
                 totalMrpPrice={cartData ? cartData.totalMrpPrice : 0}
                 discount={cartData ? cartData.discount : 0}
@@ -212,7 +258,12 @@ const Checkout = () => {
                 <Button
                   fullWidth
                   variant="contained"
-                  style={{ backgroundColor: '#00796b', color: '#fff', padding: '8px', fontSize: '1rem' }}
+                  style={{
+                    backgroundColor: "#00796b",
+                    color: "#fff",
+                    padding: "8px",
+                    fontSize: "1rem",
+                  }}
                   onClick={handlePayment}
                 >
                   Pay Now
@@ -223,8 +274,24 @@ const Checkout = () => {
         </div>
       </div>
 
-      <Modal open={open} onClose={handleClose} aria-labelledby="modal-modal-title" aria-describedby="modal-modal-description">
-        <Box sx={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 500, bgcolor: 'background.paper', boxShadow: 24, p: 4 }}>
+      <Modal
+        open={open}
+        onClose={handleClose}
+        aria-labelledby="modal-modal-title"
+        aria-describedby="modal-modal-description"
+      >
+        <Box
+          sx={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: 500,
+            bgcolor: "background.paper",
+            boxShadow: 24,
+            p: 4,
+          }}
+        >
           <AddressForm onClose={handleClose} />
         </Box>
       </Modal>

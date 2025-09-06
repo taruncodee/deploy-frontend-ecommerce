@@ -43,7 +43,7 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 
 const statusColors = {
   PENDING: "#FFA500", // Orange
-  PLACED: "#00BFFF",  // Deep Sky Blue
+  PLACED: "#00BFFF", // Deep Sky Blue
   CONFIRMED: "#008000", // Green
   SHIPPED: "#0000FF", // Blue
   DELIVERED: "#32CD32", // Lime Green
@@ -75,7 +75,7 @@ const getNextValidStatuses = (currentStatus) => {
 
   // Exclude "CANCELLED" for "SHIPPED" and "DELIVERED"
   if (currentStatus === "SHIPPED" || currentStatus === "DELIVERED") {
-    validStatuses = validStatuses.filter(status => status !== "CANCELLED");
+    validStatuses = validStatuses.filter((status) => status !== "CANCELLED");
   }
 
   return validStatuses;
@@ -94,11 +94,14 @@ const OrderTable = () => {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await axios.get("http://localhost:8080/api/seller/orders", {
-          headers: {
-            "Authorization": `Bearer ${token}`,
-          },
-        });
+        const response = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}` + "/api/seller/orders",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
         setOrders(response.data);
         setLoading(false);
       } catch (error) {
@@ -118,11 +121,11 @@ const OrderTable = () => {
   const handleUpdateStatus = async () => {
     try {
       const response = await axios.patch(
-        `http://localhost:8080/api/seller/orders/${selectedOrderId}/status/${selectedStatus}`,
+        `${process.env.REACT_APP_BACKEND_URL}/api/seller/orders/${selectedOrderId}/status/${selectedStatus}`,
         {},
         {
           headers: {
-            "Authorization": `Bearer ${token}`,
+            Authorization: `Bearer ${token}`,
           },
         }
       );
@@ -156,7 +159,10 @@ const OrderTable = () => {
     return <div>Loading...</div>;
   }
 
-  const paginatedOrders = orders.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
+  const paginatedOrders = orders.slice(
+    page * rowsPerPage,
+    page * rowsPerPage + rowsPerPage
+  );
 
   return (
     <>
@@ -208,9 +214,12 @@ const OrderTable = () => {
                   </StyledTableCell>
                   <StyledTableCell align="right">
                     {/* Only show the button if the order is not "CANCELLED" or "DELIVERED" */}
-                    {order.orderStatus !== "CANCELLED" && order.orderStatus !== "DELIVERED" ? (
+                    {order.orderStatus !== "CANCELLED" &&
+                    order.orderStatus !== "DELIVERED" ? (
                       <Button
-                        onClick={() => handleChangeStatus(order.id, order.orderStatus)}
+                        onClick={() =>
+                          handleChangeStatus(order.id, order.orderStatus)
+                        }
                         variant="outlined"
                         color="primary"
                       >
@@ -272,11 +281,3 @@ const OrderTable = () => {
 };
 
 export default OrderTable;
-
-
-
-
-
-
-
-

@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import { useParams, useSearchParams } from 'react-router-dom';
-import FilterSection from './FilterSection';
-import ProductCard from './ProductCard';
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { useParams, useSearchParams } from "react-router-dom";
+import FilterSection from "./FilterSection";
+import ProductCard from "./ProductCard";
 import {
   Box,
   Divider,
@@ -14,8 +14,8 @@ import {
   useMediaQuery,
   useTheme,
   Pagination,
-} from '@mui/material';
-import { FilterAlt } from '@mui/icons-material';
+} from "@mui/material";
+import { FilterAlt } from "@mui/icons-material";
 
 const normalizeParams = (params) => {
   const normalized = {};
@@ -24,7 +24,9 @@ const normalizeParams = (params) => {
   }
 
   if (normalized.price) {
-    const [minPrice, maxPrice] = normalized.price.split('-').map((p) => p.trim());
+    const [minPrice, maxPrice] = normalized.price
+      .split("-")
+      .map((p) => p.trim());
     normalized.minPrice = parseInt(minPrice, 10);
     normalized.maxPrice = parseInt(maxPrice, 10);
     delete normalized.price;
@@ -40,11 +42,11 @@ const normalizeParams = (params) => {
 
 const Product = () => {
   const theme = useTheme();
-  const isLarge = useMediaQuery(theme.breakpoints.up('lg'));
-  const [sort, setSort] = useState('');
-  const [pageNumber, setPageNumber] = useState(0); 
+  const isLarge = useMediaQuery(theme.breakpoints.up("lg"));
+  const [sort, setSort] = useState("");
+  const [pageNumber, setPageNumber] = useState(0);
   const [products, setProducts] = useState([]);
-  const [totalPages, setTotalPages] = useState(0); 
+  const [totalPages, setTotalPages] = useState(0);
   const { category } = useParams();
   const [searchParams] = useSearchParams();
 
@@ -53,7 +55,7 @@ const Product = () => {
   };
 
   const handlePageChange = (event, value) => {
-    setPageNumber(value - 1); 
+    setPageNumber(value - 1);
   };
 
   useEffect(() => {
@@ -69,27 +71,29 @@ const Product = () => {
           pageNumber: pageNumber,
         });
 
-        console.log('Fetching products with params:', params);
+        console.log("Fetching products with params:", params);
 
-        const response = await axios.get('http://localhost:8080/products', { params });
+        const response = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}` + "/products",
+          { params }
+        );
 
-        console.log('Products fetched:', response.data);
+        console.log("Products fetched:", response.data);
 
         setProducts(response.data.content);
         setTotalPages(response.data.totalPages);
       } catch (error) {
-        console.error('Error fetching products:', error);
+        console.error("Error fetching products:", error);
       }
     };
 
     fetchProducts();
-  }, [category, searchParams, sort, pageNumber]); 
+  }, [category, searchParams, sort, pageNumber]);
 
- 
   const fillEmptySlots = (products) => {
     const remainingSlots = 4 - (products.length % 4);
     if (remainingSlots !== 4) {
-      return [...products, ...Array(remainingSlots).fill(null)]; 
+      return [...products, ...Array(remainingSlots).fill(null)];
     }
     return products;
   };
@@ -102,7 +106,7 @@ const Product = () => {
         {category.replace('_', ' ')}
       </h1> */}
       <h1 className="text-3xl text-center font-bold text-gray-700 pb-5 px-9 uppercase space-x-2">
-        {category.replace(/_/g, ' ')}
+        {category.replace(/_/g, " ")}
       </h1>
 
       <div className="lg:flex">
@@ -125,7 +129,7 @@ const Product = () => {
               )}
             </div>
 
-            <FormControl size="small" sx={{ width: '200px' }}>
+            <FormControl size="small" sx={{ width: "200px" }}>
               <InputLabel id="demo-simple-select-label">Sort</InputLabel>
               <Select
                 labelId="demo-simple-select-label"
@@ -157,7 +161,7 @@ const Product = () => {
                     {product ? (
                       <ProductCard product={product} />
                     ) : (
-                      <div className="empty-slot"></div> 
+                      <div className="empty-slot"></div>
                     )}
                   </div>
                 ))}
@@ -168,7 +172,7 @@ const Product = () => {
           <div className="pagination-controls flex justify-center mt-4">
             <Pagination
               count={totalPages}
-              page={pageNumber + 1} 
+              page={pageNumber + 1}
               onChange={handlePageChange}
               color="primary"
               shape="rounded"

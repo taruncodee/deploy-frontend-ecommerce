@@ -122,14 +122,17 @@ const AddProduct = () => {
     };
 
     try {
-      const response = await fetch("http://localhost:8080/seller/products", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${sellerToken}`,
-        },
-        body: JSON.stringify(productData),
-      });
+      const response = await fetch(
+        `${process.env.REACT_APP_BACKEND_URL}` + "/seller/products",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${sellerToken}`,
+          },
+          body: JSON.stringify(productData),
+        }
+      );
 
       if (response.ok) {
         alert("Product added successfully!");
@@ -147,7 +150,10 @@ const AddProduct = () => {
   return (
     <div className="bg-gray-100 p-8 min-h-screen">
       {/* Background container with padding and height */}
-      <form onSubmit={formik.handleSubmit} className="space-y-4 p-4 bg-white rounded-lg shadow-lg">
+      <form
+        onSubmit={formik.handleSubmit}
+        className="space-y-4 p-4 bg-white rounded-lg shadow-lg"
+      >
         <Grid container spacing={2}>
           <Grid item xs={12} className="flex flex-wrap gap-5">
             <input
@@ -219,8 +225,12 @@ const AddProduct = () => {
               label="Description"
               value={formik.values.description}
               onChange={formik.handleChange}
-              error={formik.touched.description && Boolean(formik.errors.description)}
-              helperText={formik.touched.description && formik.errors.description}
+              error={
+                formik.touched.description && Boolean(formik.errors.description)
+              }
+              helperText={
+                formik.touched.description && formik.errors.description
+              }
               required
             />
           </Grid>
@@ -247,8 +257,13 @@ const AddProduct = () => {
               label="Selling Price"
               value={formik.values.sellingPrice}
               onChange={formik.handleChange}
-              error={formik.touched.sellingPrice && Boolean(formik.errors.sellingPrice)}
-              helperText={formik.touched.sellingPrice && formik.errors.sellingPrice}
+              error={
+                formik.touched.sellingPrice &&
+                Boolean(formik.errors.sellingPrice)
+              }
+              helperText={
+                formik.touched.sellingPrice && formik.errors.sellingPrice
+              }
               required
             />
           </Grid>
@@ -291,7 +306,9 @@ const AddProduct = () => {
                     <div className="flex gap-3">
                       <span
                         style={{ backgroundColor: color.hex }}
-                        className={`h-5 w-5 rounded-full ${color.name === "White" ? "border" : ""}`}
+                        className={`h-5 w-5 rounded-full ${
+                          color.name === "White" ? "border" : ""
+                        }`}
                       ></span>
                       <p>{color.name}</p>
                     </div>
@@ -364,7 +381,9 @@ const AddProduct = () => {
           <Grid item xs={12} md={4} lg={3}>
             <FormControl
               fullWidth
-              error={formik.touched.category2 && Boolean(formik.errors.category2)}
+              error={
+                formik.touched.category2 && Boolean(formik.errors.category2)
+              }
               required
             >
               <InputLabel id="category2-label">Category 2</InputLabel>
@@ -388,7 +407,9 @@ const AddProduct = () => {
           <Grid item xs={12} md={4} lg={3}>
             <FormControl
               fullWidth
-              error={formik.touched.category3 && Boolean(formik.errors.category3)}
+              error={
+                formik.touched.category3 && Boolean(formik.errors.category3)
+              }
               required
             >
               <InputLabel id="category3-label">Category 3</InputLabel>

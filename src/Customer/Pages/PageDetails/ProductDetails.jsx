@@ -1,66 +1,79 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import StarIcon from '@mui/icons-material/Star';
-import { purple, red, teal } from '@mui/material/colors';
-import { Button, Divider } from '@mui/material';
-import { AddShoppingCart, Favorite, FavoriteBorder, LocalShipping, Remove, Shield, Wallet, WorkspacePremium } from '@mui/icons-material';
-import AddCircleIcon from '@mui/icons-material/AddCircle';
-import SimilarProducts from './SimilarProducts';
-import axios from 'axios';
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import StarIcon from "@mui/icons-material/Star";
+import { purple, red, teal } from "@mui/material/colors";
+import { Button, Divider } from "@mui/material";
+import {
+  AddShoppingCart,
+  Favorite,
+  FavoriteBorder,
+  LocalShipping,
+  Remove,
+  Shield,
+  Wallet,
+  WorkspacePremium,
+} from "@mui/icons-material";
+import AddCircleIcon from "@mui/icons-material/AddCircle";
+import SimilarProducts from "./SimilarProducts";
+import axios from "axios";
 
-import Review from '../Review/Review';
-import { jwtDecode } from 'jwt-decode';
+import Review from "../Review/Review";
+import { jwtDecode } from "jwt-decode";
 
 const ProductDetails = () => {
   const { categoryId, name, productId } = useParams();
   const [product, setProduct] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [selectedImage, setSelectedImage] = useState('');
-  const [selectedSize, setSelectedSize] = useState('');
-  const token = localStorage.getItem('userToken');
-  const sellerToken = localStorage.getItem('sellerToken');
+  const [selectedImage, setSelectedImage] = useState("");
+  const [selectedSize, setSelectedSize] = useState("");
+  const token = localStorage.getItem("userToken");
+  const sellerToken = localStorage.getItem("sellerToken");
   const navigate = useNavigate();
   const [isFavorited, setIsFavorited] = useState(false);
   const [isWomenOrMen, setIsWomenOrMen] = useState(false);
   const [userEmail, setUserEmail] = useState("");
-  const [userRole, setUserRole] = useState('');
+  const [userRole, setUserRole] = useState("");
 
-  console.log("sss",userRole);
+  console.log("sss", userRole);
   useEffect(() => {
     if (localStorage.getItem("userToken")) {
-      const decodedToken = jwtDecode(localStorage.getItem('userToken'));
-      console.log("aaaaaaaa",decodedToken)
+      const decodedToken = jwtDecode(localStorage.getItem("userToken"));
+      console.log("aaaaaaaa", decodedToken);
       setUserEmail(decodedToken.email);
       setUserRole(decodedToken.authorities); // Assuming the JWT contains the user's role
       console.log("User token--->>", localStorage.getItem("userToken"));
     }
-    fetch(`http://localhost:8080/products/${productId}`)
-      .then(response => response.json())
-      .then(data => {
+    fetch(`${process.env.REACT_APP_BACKEND_URL}/products/${productId}`)
+      .then((response) => response.json())
+      .then((data) => {
         setProduct(data);
         setSelectedImage(data.images[0]);
-        const isWomenProduct = data.title.toLowerCase().includes('women') || categoryId.toLowerCase().includes('women');
-        const isMenProduct = data.title.toLowerCase().includes('men') || categoryId.toLowerCase().includes('men');
+        const isWomenProduct =
+          data.title.toLowerCase().includes("women") ||
+          categoryId.toLowerCase().includes("women");
+        const isMenProduct =
+          data.title.toLowerCase().includes("men") ||
+          categoryId.toLowerCase().includes("men");
         setIsWomenOrMen(isWomenProduct || isMenProduct);
       })
-      .catch(error => console.error('Error fetching product:', error));
+      .catch((error) => console.error("Error fetching product:", error));
   }, [productId, categoryId]);
 
   const handleAddToCart = async () => {
     if (isWomenOrMen && !selectedSize) {
-      alert('Please select a size before adding to the cart');
+      alert("Please select a size before adding to the cart");
       return;
     }
 
     if (!token) {
-      navigate('/');
-      alert('You must be logged in to add items to the cart');
+      navigate("/");
+      alert("You must be logged in to add items to the cart");
       return;
     }
 
     try {
       const response = await axios.put(
-        "http://localhost:8080/api/cart/add",
+        `${process.env.REACT_APP_BACKEND_URL}` + "/api/cart/add",
         {
           productId: product.id,
           size: selectedSize,
@@ -72,40 +85,40 @@ const ProductDetails = () => {
           },
         }
       );
-      console.log('Item added to cart:', response.data);
-      navigate('/cart');
+      console.log("Item added to cart:", response.data);
+      navigate("/cart");
     } catch (error) {
       console.error("Error adding product to cart:", error);
-      alert('Failed to add product to cart');
+      alert("Failed to add product to cart");
     }
   };
 
   const handleFavoriteClick = async (e) => {
     e.stopPropagation();
-    const token = localStorage.getItem('userToken');
-    
+    const token = localStorage.getItem("userToken");
+
     if (!token) {
-      alert('Please log in to add to wishlist');
+      alert("Please log in to add to wishlist");
       return;
     }
 
     try {
       const response = await axios.post(
-        `http://localhost:8080/api/wishlist/add-product/${product.id}`,
+        `${process.env.REACT_APP_BACKEND_URL}/api/wishlist/add-product/${product.id}`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setIsFavorited(!isFavorited);
     } catch (error) {
-      console.error('Error updating wishlist:', error);
+      console.error("Error updating wishlist:", error);
     }
   };
 
   useEffect(() => {
-    const token = localStorage.getItem('userToken');
+    const token = localStorage.getItem("userToken");
     if (token && product) {
       axios
-        .get('http://localhost:8080/api/wishlist', {
+        .get(`${process.env.REACT_APP_BACKEND_URL}` + "/api/wishlist", {
           headers: { Authorization: `Bearer ${token}` },
         })
         .then((response) => {
@@ -115,14 +128,14 @@ const ProductDetails = () => {
           setIsFavorited(isProductInWishlist);
         })
         .catch((error) => {
-          console.error('Error fetching wishlist:', error);
+          console.error("Error fetching wishlist:", error);
         });
     }
   }, [product, productId]);
 
   useEffect(() => {
     if (!token) {
-      localStorage.setItem('cart', JSON.stringify([]));
+      localStorage.setItem("cart", JSON.stringify([]));
     }
   }, [token]);
 
@@ -166,15 +179,24 @@ const ProductDetails = () => {
 
           <div>
             <div className="price flex items-center gap-3 mt-5 text-2xl">
-              <span className="font-sans text-gray-800">₹{product.sellingPrice}</span>
+              <span className="font-sans text-gray-800">
+                ₹{product.sellingPrice}
+              </span>
               {product.mrpPrice !== product.sellingPrice && (
-                <span className="line-through text-gray-400">₹{product.mrpPrice}</span>
+                <span className="line-through text-gray-400">
+                  ₹{product.mrpPrice}
+                </span>
               )}
               <span className="text-[#6a1b9a] font-semibold">
-                {Math.round((1 - product.sellingPrice / product.mrpPrice) * 100)}%
+                {Math.round(
+                  (1 - product.sellingPrice / product.mrpPrice) * 100
+                )}
+                %
               </span>
             </div>
-            <p className="text-sm">Inclusive of all taxes, Free Shipping above ₹1500</p>
+            <p className="text-sm">
+              Inclusive of all taxes, Free Shipping above ₹1500
+            </p>
           </div>
 
           <div className="mt-7 space-y-3">
@@ -196,17 +218,22 @@ const ProductDetails = () => {
             </div>
           </div>
 
-          {userRole !== 'Role_Admin' && (
+          {userRole !== "Role_Admin" && (
             <>
               <div className="mt-7 space-y-2">
                 <h1>Quantity</h1>
                 <div className="flex items-center gap-2 w-[140px] justify-between">
-                  <Button disabled={quantity === 1} onClick={() => setQuantity(quantity - 1)}>
+                  <Button
+                    disabled={quantity === 1}
+                    onClick={() => setQuantity(quantity - 1)}
+                  >
                     <Remove />
                   </Button>
                   <span>{quantity}</span>
-                  <Button disabled={quantity >= product.quantity}
-                    onClick={() => setQuantity(quantity + 1)}>
+                  <Button
+                    disabled={quantity >= product.quantity}
+                    onClick={() => setQuantity(quantity + 1)}
+                  >
                     <AddCircleIcon />
                   </Button>
                 </div>
@@ -219,25 +246,30 @@ const ProductDetails = () => {
             {isWomenOrMen ? (
               <div className="flex gap-3">
                 {product.sizes && product.sizes.trim().length > 0 ? (
-                  product.sizes
-                    .split(",")
-                    .map((size, index) => (
-                      <Button
-                        key={index}
-                        variant="outlined"
-                        sx={{
-                          backgroundColor: selectedSize === size.trim() ? teal[500] : 'transparent',
-                          color: selectedSize === size.trim() ? 'white' : teal[500],
-                          '&:hover': {
-                            backgroundColor: selectedSize === size.trim() ? teal[700] : 'transparent',
-                            color: 'white',
-                          },
-                        }}
-                        onClick={() => setSelectedSize(size.trim())}
-                      >
-                        {size.trim()}
-                      </Button>
-                    ))
+                  product.sizes.split(",").map((size, index) => (
+                    <Button
+                      key={index}
+                      variant="outlined"
+                      sx={{
+                        backgroundColor:
+                          selectedSize === size.trim()
+                            ? teal[500]
+                            : "transparent",
+                        color:
+                          selectedSize === size.trim() ? "white" : teal[500],
+                        "&:hover": {
+                          backgroundColor:
+                            selectedSize === size.trim()
+                              ? teal[700]
+                              : "transparent",
+                          color: "white",
+                        },
+                      }}
+                      onClick={() => setSelectedSize(size.trim())}
+                    >
+                      {size.trim()}
+                    </Button>
+                  ))
                 ) : (
                   <span>No sizes available</span>
                 )}
@@ -247,7 +279,7 @@ const ProductDetails = () => {
             )}
           </div>
 
-          {userRole !== 'Role_Admin' && (
+          {userRole !== "Role_Admin" && (
             <div className="mt-12 flex items-center gap-5">
               <Button
                 fullWidth
@@ -271,7 +303,7 @@ const ProductDetails = () => {
                 sx={{ py: "1rem" }}
                 onClick={handleFavoriteClick}
               >
-                {isFavorited ? 'Remove from Wishlist' : 'Add to Wishlist'}
+                {isFavorited ? "Remove from Wishlist" : "Add to Wishlist"}
               </Button>
             </div>
           )}
@@ -289,7 +321,10 @@ const ProductDetails = () => {
       <div className="mt-20">
         <h1 className="text-lg font-bold">Similar Products</h1>
         <div className="pt-5">
-          <SimilarProducts category={categoryId} excludeProductId={product.id} />
+          <SimilarProducts
+            category={categoryId}
+            excludeProductId={product.id}
+          />
         </div>
       </div>
     </div>

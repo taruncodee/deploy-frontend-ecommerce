@@ -55,7 +55,7 @@ const ManageWallet = () => {
       try {
         // Update the API request URL to match the backend route
         const response = await axios.post(
-          `http://localhost:8080/users/update-wallet/${id}/${amount}`, // Updated URL
+          `${process.env.REACT_APP_BACKEND_URL}/users/update-wallet/${id}/${amount}`, // Updated URL
           {}
         );
         console.log(response.data);
@@ -76,11 +76,14 @@ const ManageWallet = () => {
     const fetchUsers = async () => {
       setLoading(true);
       try {
-        const response = await axios.get("http://localhost:8080/users/manage-wallet", {
-          headers: {
-            Authorization: `Bearer ${userToken}`,
-          },
-        });
+        const response = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}` + "/users/manage-wallet",
+          {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          }
+        );
         setUsers(response.data);
       } catch (error) {
         setError("Error fetching users");
@@ -92,19 +95,28 @@ const ManageWallet = () => {
     fetchUsers();
   }, [userToken]);
 
-
   // Handle key press to allow only numbers (no negative values)
   const handleKeyDown = (e) => {
     // Block non-numeric keys except for backspace
-    if (!/[\d]/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Tab' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+    if (
+      !/[\d]/.test(e.key) &&
+      e.key !== "Backspace" &&
+      e.key !== "Tab" &&
+      e.key !== "ArrowLeft" &&
+      e.key !== "ArrowRight"
+    ) {
       e.preventDefault();
     }
   };
 
   return (
-    <Box sx={{ backgroundColor: '#f4f6f8', minHeight: '100vh', padding: '40px' }}>
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '20px' }}>
-        <Paper elevation={3} sx={{ width: '100%', maxWidth: 1000, padding: 3 }}>
+    <Box
+      sx={{ backgroundColor: "#f4f6f8", minHeight: "100vh", padding: "40px" }}
+    >
+      <div
+        style={{ display: "flex", justifyContent: "center", padding: "20px" }}
+      >
+        <Paper elevation={3} sx={{ width: "100%", maxWidth: 1000, padding: 3 }}>
           <Typography variant="h5" component="h1" color="black" gutterBottom>
             <Wallet sx={{ marginRight: "10px", fontSize: "30px" }} />
             Wallet Management
@@ -132,31 +144,39 @@ const ManageWallet = () => {
                         {row.fullName}
                       </StyledTableCell>
                       <StyledTableCell>{row.email}</StyledTableCell>
-                      <StyledTableCell align="right">{row.mobile}</StyledTableCell>
-                      <StyledTableCell align="right">{row.wallet}</StyledTableCell>
+                      <StyledTableCell align="right">
+                        {row.mobile}
+                      </StyledTableCell>
+                      <StyledTableCell align="right">
+                        {row.wallet}
+                      </StyledTableCell>
                       <StyledTableCell align="right" style={{ width: "200px" }}>
                         <div className="flex items-center space-x-2">
                           <TextField
                             label="Enter Amount"
                             // type="number"
                             size="small"
-                            onChange={(e) => { const value = e.target.value;
+                            onChange={(e) => {
+                              const value = e.target.value;
                               // Allow only positive numbers and prevent 0 or negative input
-                              if (/^\d*\.?\d*$/.test(value) && (value === '' || Number(value) > 0)) {
+                              if (
+                                /^\d*\.?\d*$/.test(value) &&
+                                (value === "" || Number(value) > 0)
+                              ) {
                                 // console.log(value)
                                 setUsedWalletBalance(value);
-                              }} } // Store input value
-                            
-                              onKeyDown={handleKeyDown} 
-                              inputProps={{
+                              }
+                            }} // Store input value
+                            onKeyDown={handleKeyDown}
+                            inputProps={{
                               min: 0,
                             }}
                             sx={{ width: "120px" }} // Make text field smaller
                           />
                           <IconButton
                             color="primary"
-                            onClick={() =>
-                              handleWallet(row.id, usedWalletBalance) // Call wallet update on click
+                            onClick={
+                              () => handleWallet(row.id, usedWalletBalance) // Call wallet update on click
                             }
                           >
                             <CheckCircleIcon />

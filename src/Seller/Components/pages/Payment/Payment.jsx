@@ -13,18 +13,25 @@ const Payment = () => {
     // Fetch orders data from the backend (or use any other appropriate endpoint)
     const fetchOrders = async () => {
       try {
-        const response = await axios.get("http://localhost:8080/api/seller/orders", {
-          headers: {
-            "Authorization": `Bearer ${token}`,
-          },
-        });
+        const response = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}` + "/api/seller/orders",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
 
         if (response.status === 202) {
           const orders = response.data;
           console.log(orders);
           // Calculate total earnings and last payment
-          const earnings = orders.reduce((acc, order) => acc + order.totalSellingPrice, 0);
-          const lastPayment = orders.length > 0 ? orders[orders.length - 1].totalSellingPrice : 0;
+          const earnings = orders.reduce(
+            (acc, order) => acc + order.totalSellingPrice,
+            0
+          );
+          const lastPayment =
+            orders.length > 0 ? orders[orders.length - 1].totalSellingPrice : 0;
 
           setTotalEarnings(earnings);
           setLastPayment(lastPayment);
@@ -55,7 +62,13 @@ const Payment = () => {
         }}
       >
         <h1 style={{ color: "#757575", fontWeight: 500 }}>Total Earnings :</h1>
-        <h1 style={{ fontWeight: "bold", fontSize: "1.25rem", paddingBottom: "8px" }}>
+        <h1
+          style={{
+            fontWeight: "bold",
+            fontSize: "1.25rem",
+            paddingBottom: "8px",
+          }}
+        >
           ${totalEarnings.toFixed(2)}
         </h1>
         <Divider />

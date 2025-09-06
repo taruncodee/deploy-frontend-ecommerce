@@ -24,9 +24,9 @@ import {
   Divider,
 } from "@mui/material";
 import axios from "axios";
-import BusinessIcon from '@mui/icons-material/Business';  // Business icon
-import PersonIcon from '@mui/icons-material/Person';    // Icon for user details
-import LocationOnIcon from '@mui/icons-material/LocationOn'; // Icon for address
+import BusinessIcon from "@mui/icons-material/Business"; // Business icon
+import PersonIcon from "@mui/icons-material/Person"; // Icon for user details
+import LocationOnIcon from "@mui/icons-material/LocationOn"; // Icon for address
 
 // Styling for the table cells
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
@@ -62,11 +62,14 @@ const UsersTable = () => {
     const fetchUsers = async () => {
       setLoading(true);
       try {
-        const response = await axios.get("http://localhost:8080/users/all", {
-          headers: {
-            Authorization: `Bearer ${userToken}`,
-          },
-        });
+        const response = await axios.get(
+          `${process.env.REACT_APP_BACKEND_URL}` + "/users/all",
+          {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          }
+        );
         setUsers(response.data);
       } catch (error) {
         setError("Error fetching users");
@@ -91,13 +94,22 @@ const UsersTable = () => {
   };
 
   return (
-    <Box sx={{ backgroundColor: "#f4f6f8", minHeight: "100vh", padding: "20px" }}>
-      <Paper sx={{ backgroundColor: "#ffffff", padding: "20px", borderRadius: "10px" }}>
+    <Box
+      sx={{ backgroundColor: "#f4f6f8", minHeight: "100vh", padding: "20px" }}
+    >
+      <Paper
+        sx={{
+          backgroundColor: "#ffffff",
+          padding: "20px",
+          borderRadius: "10px",
+        }}
+      >
         <Grid container alignItems="center" justifyContent="space-between">
           {/* Users Management Heading with Icon */}
           <Grid item>
             <Box display="flex" alignItems="center">
-              <BusinessIcon sx={{ color: 'black', marginRight: 1 }} /> {/* Business Icon */}
+              <BusinessIcon sx={{ color: "black", marginRight: 1 }} />{" "}
+              {/* Business Icon */}
               <Typography variant="h5" component="h3" sx={{ color: "black" }}>
                 Users Management
               </Typography>
@@ -133,7 +145,9 @@ const UsersTable = () => {
                             {row.fullName}
                           </StyledTableCell>
                           <StyledTableCell>{row.email}</StyledTableCell>
-                          <StyledTableCell align="right">{row.mobile}</StyledTableCell>
+                          <StyledTableCell align="right">
+                            {row.mobile}
+                          </StyledTableCell>
                           {/* <StyledTableCell align="right">
                             {row.addresses?.length > 0 ? row.addresses.length : "N/A"}
                           </StyledTableCell> */}
@@ -163,10 +177,16 @@ const UsersTable = () => {
       </Paper>
 
       {/* Dialog for viewing user details */}
-      <Dialog open={openDialog} onClose={handleCloseDialog} fullWidth maxWidth="sm">
+      <Dialog
+        open={openDialog}
+        onClose={handleCloseDialog}
+        fullWidth
+        maxWidth="sm"
+      >
         <DialogTitle>
           <Box display="flex" alignItems="center">
-            <PersonIcon sx={{ color: 'black', marginRight: 1 }} /> {/* User Icon */}
+            <PersonIcon sx={{ color: "black", marginRight: 1 }} />{" "}
+            {/* User Icon */}
             <Typography variant="h6">
               User Details: {selectedUser?.fullName}
             </Typography>
@@ -177,9 +197,15 @@ const UsersTable = () => {
           <Grid container spacing={3}>
             {/* User Info Section */}
             <Grid item xs={12}>
-              <Box sx={{
-                backgroundColor: "#ffffff", padding: "20px", borderRadius: "8px", boxShadow: 3, border: "1px solid #ddd"
-              }}>
+              <Box
+                sx={{
+                  backgroundColor: "#ffffff",
+                  padding: "20px",
+                  borderRadius: "8px",
+                  boxShadow: 3,
+                  border: "1px solid #ddd",
+                }}
+              >
                 <Typography variant="h6" gutterBottom>
                   <strong>Email:</strong> {selectedUser?.email}
                 </Typography>
@@ -191,18 +217,33 @@ const UsersTable = () => {
 
             {/* Addresses Section */}
             <Grid item xs={12}>
-              <Box sx={{
-                backgroundColor: "#ffffff", padding: "20px", borderRadius: "8px", boxShadow: 3, border: "1px solid #ddd"
-              }}>
-                <Typography variant="h6" gutterBottom sx={{ display: "flex", alignItems: "center" }}>
+              <Box
+                sx={{
+                  backgroundColor: "#ffffff",
+                  padding: "20px",
+                  borderRadius: "8px",
+                  boxShadow: 3,
+                  border: "1px solid #ddd",
+                }}
+              >
+                <Typography
+                  variant="h6"
+                  gutterBottom
+                  sx={{ display: "flex", alignItems: "center" }}
+                >
                   <LocationOnIcon sx={{ marginRight: 1 }} /> Addresses:
                 </Typography>
                 {selectedUser?.addresses?.length > 0 ? (
                   selectedUser.addresses.map((address, index) => (
                     <Box key={index} sx={{ marginBottom: 3 }}>
-                      <Box sx={{
-                        padding: "15px", borderRadius: "8px", backgroundColor: "#f0f0f0", boxShadow: 1
-                      }}>
+                      <Box
+                        sx={{
+                          padding: "15px",
+                          borderRadius: "8px",
+                          backgroundColor: "#f0f0f0",
+                          boxShadow: 1,
+                        }}
+                      >
                         <Typography variant="body1">
                           <strong>Address {index + 1}</strong>
                         </Typography>
@@ -232,7 +273,11 @@ const UsersTable = () => {
           </Grid>
         </DialogContent>
         <DialogActions sx={{ padding: "20px" }}>
-          <Button onClick={handleCloseDialog} color="primary" variant="contained">
+          <Button
+            onClick={handleCloseDialog}
+            color="primary"
+            variant="contained"
+          >
             Close
           </Button>
         </DialogActions>
